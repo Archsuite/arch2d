@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZyneCAD | The Effortless Architectural CAD</title>
+  <meta name="description" content="High-precision 2D drafting, solar sciagraphy & shadows, and parametric building elements for architects and interior designers.">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="./style.css">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+:root {
+  --bg: #0B061B;
+  --bg-surface: #120C26;
+  --bg-card: rgba(18, 12, 38, 0.75);
+  --bg-card-hover: rgba(28, 19, 58, 0.9);
+  --text: #FFFFFF;
+  --text-muted: rgba(255, 255, 255, 0.7);
+  --text-dim: rgba(255, 255, 255, 0.45);
+  --accent: #FF4800;
+  --accent-hover: #ff5f1f;
+  --accent-cyan: #38BDF8;
+  --accent-pink: #FCE5FC;
+  --accent-glow: rgba(255, 72, 0, 0.3);
+  --border: rgba(255, 255, 255, 0.1);
+  --border-dashed: rgba(255, 255, 255, 0.16);
+  --border-accent: rgba(255, 72, 0, 0.4);
+  --border-cyan: rgba(56, 189, 248, 0.4);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: #0B061B !important;
+  background-image: 
+    radial-gradient(ellipse 80% 50% at 50% -20%, rgba(255, 72, 0, 0.15), transparent),
+    radial-gradient(ellipse 60% 40% at 85% 60%, rgba(56, 189, 248, 0.08), transparent),
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+  background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px !important;
+  background-position: 0 0, 0 0, -1px -1px, -1px -1px !important;
+  overflow-x: hidden !important;
+  min-height: 100vh !important;
+  display: block !important;
+  color: #FFFFFF !important;
+}
+
+/* Typography Scale */
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-pink);
+}
+
+.mono {
+  font-family: var(--font-mono);
+}
+
+/* Architectural Crosshair / Registration Anchor Box */
+.cad-box {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  border-radius: 6px;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cad-box:hover {
+  border-color: var(--border-accent);
+}
+
+.cad-corner {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  background: var(--accent);
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.cad-corner-tl { top: -2.5px; left: -2.5px; }
+.cad-corner-tr { top: -2.5px; right: -2.5px; }
+.cad-corner-bl { bottom: -2.5px; left: -2.5px; }
+.cad-corner-br { bottom: -2.5px; right: -2.5px; }
+
+/* Container */
+.container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* Header */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  height: 68px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 6, 27, 0.88);
+  backdrop-filter: blur(16px);
+  display: flex;
+  align-items: center;
+}
+
+.header-inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.04em;
+}
+
+.brand-icon {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--accent) 0%, #ff8040 100%);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 14px rgba(255, 72, 0, 0.4);
+}
+
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  list-style: none;
+}
+
+.nav-link {
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.nav-link:hover {
+  color: var(--text);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid transparent;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.btn-ghost {
+  color: var(--text-muted);
+  background: transparent;
+}
+.btn-ghost:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.2);
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 4px 20px var(--accent-glow);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  box-shadow: 0 6px 28px rgba(255, 72, 0, 0.45);
+  transform: translateY(-1px);
+}
+
+.btn-cyan {
+  background: var(--accent-cyan);
+  color: #06111e;
+  font-weight: 700;
+  box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+}
+.btn-cyan:hover {
+  background: #60a5fa;
+  transform: translateY(-1px);
+}
+
+.btn-lg {
+  padding: 12px 26px;
+  font-size: 14.5px;
+  border-radius: 8px;
+}
+
+/* Badge / Pills */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 72, 0, 0.1);
+  color: var(--accent);
+  border: 1px solid rgba(255, 72, 0, 0.25);
+}
+
+.badge-cyan {
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--accent-cyan);
+  border-color: rgba(56, 189, 248, 0.25);
+}
+
+.badge-pink {
+  background: rgba(252, 229, 252, 0.1);
+  color: var(--accent-pink);
+  border-color: rgba(252, 229, 252, 0.25);
+}
+
+/* Hero Section */
+.hero {
+  padding: 84px 0 60px;
+  text-align: center;
+  position: relative;
+}
+
+.hero-tagline {
+  margin-bottom: 20px;
+}
+
+.hero-title {
+  font-size: clamp(40px, 6vw, 76px);
+  line-height: 1.06;
+  margin-bottom: 24px;
+  max-width: 960px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.hero-subtitle {
+  font-size: clamp(16px, 1.8vw, 20px);
+  color: var(--text-muted);
+  max-width: 680px;
+  margin: 0 auto 36px;
+  font-weight: 400;
+}
+
+.hero-cta-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 56px;
+}
+
+/* Hero Live Interactive Canvas Container */
+.hero-canvas-frame {
+  margin: 0 auto;
+  max-width: 1120px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  background: #080614;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-canvas-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 18px;
+  background: rgba(18, 12, 38, 0.9);
+  border-bottom: 1px solid var(--border);
+  font-size: 11.5px;
+}
+
+.canvas-controls-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.control-pill {
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-muted);
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.control-pill:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+.control-pill.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+  box-shadow: 0 2px 10px var(--accent-glow);
+}
+
+.control-pill.active-cyan {
+  background: var(--accent-cyan);
+  color: #0b061b;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 2px 10px rgba(56, 189, 248, 0.3);
+}
+
+.canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: #080613;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#heroDemoCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Ecosystem Grid */
+.ecosystem-strip {
+  padding: 40px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(11, 6, 27, 0.4);
+}
+
+.eco-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.eco-item {
+  border: 1px dashed var(--border-dashed);
+  padding: 14px 12px;
+  text-align: center;
+  position: relative;
+  border-radius: 4px;
+  background: rgba(18, 12, 38, 0.4);
+  transition: border-color 0.2s ease;
+}
+.eco-item:hover {
+  border-color: var(--accent);
+}
+.eco-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+}
+.eco-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+}
+
+/* Bento Features Section */
+.section {
+  padding: 90px 0;
+  position: relative;
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 56px;
+}
+
+.section-title {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.15;
+  margin-top: 10px;
+  margin-bottom: 14px;
+}
+
+.section-desc {
+  font-size: 16px;
+  color: var(--text-muted);
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 20px;
+}
+
+.bento-card {
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.col-span-8 { grid-column: span 8; }
+.col-span-4 { grid-column: span 4; }
+.col-span-6 { grid-column: span 6; }
+.col-span-12 { grid-column: span 12; }
+
+.card-tag {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.card-title {
+  font-size: 22px;
+  margin-bottom: 10px;
+}
+
+.card-body {
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.card-graphic {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: rgba(8, 6, 19, 0.8);
+  overflow: hidden;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Team Grid (Rayon Style) */
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+}
+
+.team-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.team-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+.team-avatar-box {
+  padding: 24px;
+  background: rgba(8, 6, 19, 0.6);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.team-mask-avatar {
+  width: 140px;
+  height: 140px;
+  border-radius: 50% 50% 12px 12px;
+  background: linear-gradient(135deg, #1f1442 0%, #0d0920 100%);
+  border: 2px solid var(--border-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.team-info {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.team-role {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.team-name {
+  font-size: 17px;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.team-divider {
+  border: none;
+  border-top: 1px dashed var(--border-dashed);
+  margin: 8px 0;
+}
+
+.team-bio {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+  min-height: 38px;
+}
+
+.team-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 10px;
+}
+
+.team-socials {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+}
+
+.team-socials a {
+  color: var(--text-dim);
+  transition: color 0.15s ease;
+  display: flex;
+  align-items: center;
+}
+.team-socials a:hover {
+  color: #fff;
+}
+
+/* Jobs / Careers Board */
+.jobs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.job-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-card);
+  text-decoration: none;
+  color: var(--text);
+  transition: all 0.2s ease;
+}
+
+.job-row:hover {
+  border-color: var(--accent);
+  background: var(--bg-card-hover);
+  transform: translateX(4px);
+}
+
+.job-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.job-title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.job-meta {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+/* Pricing Grid */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.pricing-card {
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  border-radius: 10px;
+}
+
+.pricing-card.featured {
+  border-color: var(--accent);
+  box-shadow: 0 10px 40px rgba(255, 72, 0, 0.15);
+}
+
+.pricing-price {
+  font-size: 44px;
+  font-weight: 800;
+  font-family: var(--font-display);
+  margin: 16px 0 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pricing-features {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 32px;
+  flex: 1;
+}
+
+.pricing-features li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.pricing-features li svg {
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 64px 0 36px;
+  background: rgba(7, 4, 18, 0.95);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 40px;
+  margin-bottom: 48px;
+}
+
+.footer-links {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.footer-links a {
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-links a:hover {
+  color: #fff;
+}
+
+.footer-bottom {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .col-span-8, .col-span-4, .col-span-6 { grid-column: span 12; }
+  .pricing-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .nav-menu { display: none; }
+}
+
+@media (max-width: 640px) {
+  .footer-grid { grid-template-columns: 1fr; }
+  .hero-canvas-topbar { flex-direction: column; gap: 10px; align-items: flex-start; }
+}
+  </style>
+</head>
+<body>
+
+  <!-- ============================================== -->
+  <!-- STICKY SITE HEADER                             -->
+  <!-- ============================================== -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand-logo">
+        <div class="brand-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h16"/>
+            <path d="M4 4h16"/>
+            <path d="M12 4v16"/>
+            <path d="M4 12h16"/>
+          </svg>
+        </div>
+        <span>ZyneCAD</span>
+        <span class="badge badge-pink mono" style="font-size: 10px; padding: 2px 6px;">v0.1.0-beta.11</span>
+      </a>
+
+      <ul class="nav-menu">
+        <li><a href="#features" class="nav-link">Product</a></li>
+        <li><a href="#shadows" class="nav-link">Solar Shadows</a></li>
+        <li><a href="#openings" class="nav-link">Dynamic Studios</a></li>
+        <li><a href="#team" class="nav-link">Team & Careers</a></li>
+        <li><a href="#pricing" class="nav-link">Pricing</a></li>
+        <li><a href="#updates" class="nav-link">Changelog</a></li>
+      </ul>
+
+      <div class="header-actions">
+        <a href="/login.html" class="btn btn-ghost">Sign In</a>
+        <a href="/release/ZyneCAD-Setup.exe" class="btn btn-secondary" title="Download Desktop Installer for Windows">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download</span>
+        </a>
+        <a href="/app.html" class="btn btn-primary">
+          <span>Launch CAD</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============================================== -->
+    <!-- HERO SECTION WITH LIVE INTERACTIVE CANVAS      -->
+    <!-- ============================================== -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-tagline">
+          <span class="badge badge-pink">
+            <em>Discover ZyneCAD today</em>
+          </span>
+        </div>
+
+        <h1 class="hero-title">
+          The effortless CAD.<br>
+          <em>Crafted for modern architecture.</em>
+        </h1>
+
+        <p class="hero-subtitle">
+          High-precision 2D drafting, mathematical solar shadows, and parametric building elements built for architects and interior designers.
+        </p>
+
+        <div class="hero-cta-group">
+          <a href="/app.html" class="btn btn-primary btn-lg">
+            <span>Try it in Browser (Free)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </a>
+          <a href="/release/ZyneCAD-Setup.exe" class="btn btn-secondary btn-lg">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>Download for Windows (.exe)</span>
+          </a>
+        </div>
+
+        <!-- Interactive Hero CAD Canvas Frame -->
+        <div class="hero-canvas-frame cad-box">
+          <div class="cad-corner cad-corner-tl"></div>
+          <div class="cad-corner cad-corner-tr"></div>
+          <div class="cad-corner cad-corner-bl"></div>
+          <div class="cad-corner cad-corner-br"></div>
+
+          <div class="hero-canvas-topbar">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:#22c55e; box-shadow:0 0 8px #22c55e;"></span>
+              <span class="mono" style="font-weight:600; color:var(--text);">LIVE DRAFTING PLAYGROUND</span>
+            </div>
+
+            <!-- Real-Time Interactive Controls -->
+            <div class="canvas-controls-strip">
+              <!-- Shadow Toggle & Angles -->
+              <button onclick="toggleDemoShadows(this)" class="control-pill active shadow-btn" title="Toggle Solar Wall Shadows">Shadows: ON</button>
+              <button onclick="setDemoShadowAngle(135, this)" class="control-pill active shadow-btn" title="Top-Left 135° Sun Angle">135° TL</button>
+              <button onclick="setDemoShadowAngle(45, this)" class="control-pill shadow-btn" title="Top-Right 45° Sun Angle">45° TR</button>
+              <button onclick="setDemoShadowAngle(225, this)" class="control-pill shadow-btn" title="Bottom-Left 225° Sun Angle">225° BL</button>
+
+              <span style="color:var(--border-dashed);">|</span>
+
+              <!-- Procedural Flooring Material -->
+              <button onclick="setDemoMaterial('terrazzo', this)" class="control-pill active-cyan mat-btn" title="Venetian Terrazzo with mineral aggregate flecks">Terrazzo</button>
+              <button onclick="setDemoMaterial('herringbone', this)" class="control-pill mat-btn" title="Chevron Oak Hardwood">Chevron Oak</button>
+              <button onclick="setDemoMaterial('marble', this)" class="control-pill mat-btn" title="Calacatta Marble Veins">Marble</button>
+              <button onclick="setDemoMaterial('tile', this)" class="control-pill mat-btn" title="Architectural Grid Tile">Tile</button>
+
+              <span style="color:var(--border-dashed);">|</span>
+
+              <!-- Dynamic Door Types -->
+              <button onclick="setDemoDoorType('double', this)" class="control-pill active door-btn" title="French Double Swing">French Door</button>
+              <button onclick="setDemoDoorType('bifold', this)" class="control-pill door-btn" title="Accordion Bi-Fold">Bi-Fold</button>
+              <button onclick="setDemoDoorType('pocket', this)" class="control-pill door-btn" title="In-Wall Pocket Slider">Pocket</button>
+            </div>
+          </div>
+
+          <div class="canvas-wrapper">
+            <canvas id="heroDemoCanvas" width="900" height="520"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- AEC WORKFLOW COMPATIBILITY STRIP               -->
+    <!-- ============================================== -->
+    <section class="ecosystem-strip">
+      <div class="container">
+        <div style="text-align:center; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-dim); margin-bottom:20px; font-weight:700;">
+          Universal AEC Interoperability & File Support
+        </div>
+        <div class="eco-grid">
+          <div class="eco-item">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+            <div class="eco-title">AutoCAD DXF</div>
+            <div class="eco-sub">R12 – 2018 Seamless</div>
+          </div>
+          <div class="eco-item">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+            <div class="eco-title">Rhino 3D</div>
+            <div class="eco-sub">2D Vector Curves</div>
+          </div>
+          <div class="eco-item">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+            <div class="eco-title">Revit & IFC</div>
+            <div class="eco-sub">Underlay & Tracing</div>
+          </div>
+          <div class="eco-item">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+            <div class="eco-title">Vector PDF</div>
+            <div class="eco-sub">Millimeter True Scale</div>
+          </div>
+          <div class="eco-item">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+            <div class="eco-title">SVG Export</div>
+            <div class="eco-sub">Vector Web Publishing</div>
+          </div>
+          <div class="eco-item">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+            <div class="eco-title">Desktop & Cloud</div>
+            <div class="eco-sub">Offline Local Storage</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- BENTO FEATURES SHOWCASE                        -->
+    <!-- ============================================== -->
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-pink"><em>Precision Features</em></span>
+          <h2 class="section-title">Built for architectural elegance.</h2>
+          <p class="section-desc">Everything you need to sketch, draft, detail, and present architectural drawings without CAD friction.</p>
+        </div>
+
+        <div class="bento-grid">
+          <!-- Bento 1: Dynamic Doors & Windows -->
+          <div id="openings" class="bento-card col-span-8 cad-box">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-tr"></div>
+            <div class="cad-corner cad-corner-bl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+
+            <div>
+              <div class="card-tag">Dynamic Block Architecture</div>
+              <h3 class="card-title">Dynamic Door Studio & Window Creator</h3>
+              <p class="card-body">
+                Configure 8 architectural door types (Single, French, Bi-Fold, Pocket, Barn, Pivot) and recursive multi-panel window trees (Split V, Split H, Awning, Casement, Hopper). Includes automatic wall cutouts, jamb caps, and 1-click 2D Front Elevation CAD block generation.
+              </p>
+            </div>
+            <div class="card-graphic" style="padding:20px; display:flex; justify-content:space-around; align-items:center; gap:20px;">
+              <div style="text-align:center;">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                  <rect x="20" y="20" width="80" height="80" stroke="#38BDF8" stroke-width="2" rx="2"/>
+                  <path d="M60 20v80" stroke="#38BDF8" stroke-width="1.5"/>
+                  <path d="M20 60h80" stroke="#38BDF8" stroke-width="1.5"/>
+                  <path d="M20 20l40 40M60 20l-40 40" stroke="#FF4800" stroke-width="1.2" stroke-dasharray="3 3"/>
+                  <path d="M60 60l40 40M100 60l-40 40" stroke="#FF4800" stroke-width="1.2" stroke-dasharray="3 3"/>
+                </svg>
+                <div class="mono" style="font-size:11px; color:var(--text-muted); margin-top:6px;">Multi-Lite Window Studio</div>
+              </div>
+              <div style="text-align:center;">
+                <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                  <rect x="25" y="15" width="70" height="95" stroke="#FFFFFF" stroke-width="2"/>
+                  <rect x="33" y="23" width="54" height="38" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+                  <rect x="33" y="66" width="54" height="38" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+                  <circle cx="82" cy="62" r="3.5" fill="#FF4800"/>
+                  <path d="M25 15l70 47.5L25 110" stroke="#38BDF8" stroke-width="1.2" stroke-dasharray="3 3"/>
+                </svg>
+                <div class="mono" style="font-size:11px; color:var(--text-muted); margin-top:6px;">Dynamic Elevation View</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 2: Solar Shadow Engine -->
+          <div id="shadows" class="bento-card col-span-4 cad-box">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-tr"></div>
+            <div class="cad-corner cad-corner-bl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+
+            <div>
+              <div class="card-tag">Solar Shadow Engine</div>
+              <h3 class="card-title">Mathematical Wall Shadows</h3>
+              <p class="card-body">
+                Real-time geometric shadow extrusion along 45°, 135°, 225°, and 315° sun paths with grounding furniture drop shadows.
+              </p>
+            </div>
+            <div class="card-graphic" style="padding:16px;">
+              <div style="width:100%; height:140px; background:linear-gradient(135deg, rgba(255,72,0,0.15) 0%, rgba(11,6,27,0.9) 100%); border-radius:6px; border:1px dashed var(--border-dashed); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:8px;">
+                <span class="mono" style="color:var(--accent); font-weight:700; font-size:16px;">135° Solar Extrusion</span>
+                <span style="font-size:11.5px; color:var(--text-muted);">Real-time Polygon Raycaster</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 3: Procedural Floor Finishes -->
+          <div class="bento-card col-span-4 cad-box">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-tr"></div>
+            <div class="cad-corner cad-corner-bl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+
+            <div>
+              <div class="card-tag">Procedural Shader Engine</div>
+              <h3 class="card-title">Living Floor Textures</h3>
+              <p class="card-body">
+                6 architectural material families: Venetian Terrazzo, Chevron Hardwood, Calacatta Marble, Artisan Ceramic, and Slate.
+              </p>
+            </div>
+            <div class="card-graphic" style="padding:16px;">
+              <div style="width:100%; height:130px; background:#0e0a24; border-radius:6px; display:flex; align-items:center; justify-content:center; border:1px solid var(--border);">
+                <span class="mono" style="color:var(--accent-cyan); font-size:12px;">Sinusoidal Grain & Marble Veins</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bento 4: 10-Layer Visual Stacking & PDF -->
+          <div class="bento-card col-span-8 cad-box">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-tr"></div>
+            <div class="cad-corner cad-corner-bl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+
+            <div>
+              <div class="card-tag">Drafting & Output Architecture</div>
+              <h3 class="card-title">10-Layer Visual Depth Stacking & Vector PDF</h3>
+              <p class="card-body">
+                Never worry about linework occluding labels or furniture covering wall shadows. ZyneCAD automatically orders layers (Underlay &rarr; Room Wash &rarr; Floor Finishes &rarr; Wall Shadows &rarr; Furniture &rarr; Wall Core &rarr; Openings &rarr; Dimensions/Tags &rarr; Viewports) with 100% vector PDF export parity.
+              </p>
+            </div>
+            <div class="card-graphic" style="padding:18px; display:flex; gap:12px; overflow-x:auto;">
+              <div class="mono" style="padding:10px 14px; background:rgba(255,255,255,0.04); border:1px solid var(--border); border-radius:4px; font-size:11px; white-space:nowrap;">1. Underlay</div>
+              <div class="mono" style="padding:10px 14px; background:rgba(56,189,248,0.1); border:1px solid var(--border-cyan); border-radius:4px; font-size:11px; white-space:nowrap; color:var(--accent-cyan);">2. Room Wash</div>
+              <div class="mono" style="padding:10px 14px; background:rgba(255,72,0,0.1); border:1px solid var(--border-accent); border-radius:4px; font-size:11px; white-space:nowrap; color:var(--accent);">4. Wall Shadows</div>
+              <div class="mono" style="padding:10px 14px; background:rgba(255,255,255,0.08); border:1px solid var(--border); border-radius:4px; font-size:11px; white-space:nowrap;">7. Wall Core</div>
+              <div class="mono" style="padding:10px 14px; background:rgba(252,229,252,0.1); border:1px solid rgba(252,229,252,0.3); border-radius:4px; font-size:11px; white-space:nowrap; color:var(--accent-pink);">9. Dims & Tags</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TEAM & CAREERS SECTION (RAYON STYLE)           -->
+    <!-- ============================================== -->
+    <section id="team" class="section" style="background: rgba(11, 6, 27, 0.5); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-pink"><em>The Team</em></span>
+          <h2 class="section-title">Meet the people <em>behind ZyneCAD</em></h2>
+          <p class="section-desc">Architects, mathematicians, and graphics engineers passionate about making CAD effortless and open.</p>
+          <div style="margin-top:18px;">
+            <a href="#jobs" class="btn btn-secondary">See Open Positions</a>
+          </div>
+        </div>
+
+        <!-- Team Member Grid -->
+        <div class="team-grid">
+          <!-- Member 1 -->
+          <div class="team-card">
+            <div class="team-avatar-box">
+              <div class="team-mask-avatar">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="1.5">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+              </div>
+            </div>
+            <div class="team-info">
+              <div class="team-role">Founder & Lead Architect</div>
+              <div class="team-name">David Paul Sales</div>
+              <hr class="team-divider">
+              <div class="team-bio">Architectural software designer. Fighting one pixel at a time to build the effortless CAD.</div>
+              <div class="team-footer">
+                <ul class="team-socials">
+                  <li><a href="https://github.com/davidpaulsales" target="_blank" title="GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg></a></li>
+                  <li><a href="https://linkedin.com" target="_blank" title="LinkedIn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a></li>
+                </ul>
+                <span class="mono" style="font-size:12px;">🇵🇭 / 🌐</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Member 2 -->
+          <div class="team-card">
+            <div class="team-avatar-box">
+              <div class="team-mask-avatar">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="1.5">
+                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+              </div>
+            </div>
+            <div class="team-info">
+              <div class="team-role">Geometry Engine Lead</div>
+              <div class="team-name">Marcus Vance</div>
+              <hr class="team-divider">
+              <div class="team-bio">Computational geometry specialist. Focused on NURBS, polygon clipping, and 60fps canvas math.</div>
+              <div class="team-footer">
+                <ul class="team-socials">
+                  <li><a href="https://github.com" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg></a></li>
+                </ul>
+                <span class="mono" style="font-size:12px;">🇬🇧</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Member 3 -->
+          <div class="team-card">
+            <div class="team-avatar-box">
+              <div class="team-mask-avatar">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="var(--accent-pink)" stroke-width="1.5">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                </svg>
+              </div>
+            </div>
+            <div class="team-info">
+              <div class="team-role">Head of Product & Design</div>
+              <div class="team-name">Elena Rostova</div>
+              <hr class="team-divider">
+              <div class="team-bio">Former architectural lead. Designing fluid CAD workflows, dynamic block studios, and visual hierarchy.</div>
+              <div class="team-footer">
+                <ul class="team-socials">
+                  <li><a href="https://linkedin.com" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a></li>
+                </ul>
+                <span class="mono" style="font-size:12px;">🇩🇪</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Member 4 -->
+          <div class="team-card">
+            <div class="team-avatar-box">
+              <div class="team-mask-avatar">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#a855f7" stroke-width="1.5">
+                  <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+                </svg>
+              </div>
+            </div>
+            <div class="team-info">
+              <div class="team-role">Systems & DXF Core</div>
+              <div class="team-name">Julien Mercier</div>
+              <hr class="team-divider">
+              <div class="team-bio">DXF parser & vector pipeline maintainer. Ensuring AutoCAD parity, paper space scaling, and PDF precision.</div>
+              <div class="team-footer">
+                <ul class="team-socials">
+                  <li><a href="https://github.com" target="_blank"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg></a></li>
+                </ul>
+                <span class="mono" style="font-size:12px;">🇫🇷</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Careers / Jobs Section (Directly inspired by Rayon Jobs) -->
+        <div id="jobs" style="margin-top: 80px;">
+          <div style="text-align:center; margin-bottom:36px;">
+            <span class="badge badge-cyan mono">CAREERS & OPENINGS</span>
+            <h3 style="font-size:28px; margin-top:10px;">Join our mission to reinvent CAD</h3>
+            <p style="color:var(--text-muted); font-size:14px;">We are an engineering-driven team building high-performance graphics software.</p>
+          </div>
+
+          <div class="jobs-list">
+            <a href="mailto:careers@zynecad.com?subject=Senior%20Graphics%20Engineer" class="job-row">
+              <div class="job-title-group">
+                <div class="job-title">Senior CAD Graphics & Canvas Engineer</div>
+                <div class="job-meta">
+                  <span class="badge badge-pink">Engineering</span>
+                  <span>Remote (Global)</span>
+                  <span>Rust / WebAssembly / Canvas 2D</span>
+                </div>
+              </div>
+              <span class="btn btn-secondary" style="padding:6px 14px; font-size:12px;">Apply &rarr;</span>
+            </a>
+
+            <a href="mailto:careers@zynecad.com?subject=Architectural%20Product%20Designer" class="job-row">
+              <div class="job-title-group">
+                <div class="job-title">Architectural Product Designer</div>
+                <div class="job-meta">
+                  <span class="badge badge-cyan">Product Design</span>
+                  <span>Remote / Hybrid</span>
+                  <span>UI/UX & Architectural Systems</span>
+                </div>
+              </div>
+              <span class="btn btn-secondary" style="padding:6px 14px; font-size:12px;">Apply &rarr;</span>
+            </a>
+
+            <a href="mailto:careers@zynecad.com?subject=Architecture%20Advocate" class="job-row">
+              <div class="job-title-group">
+                <div class="job-title">Architecture Community & Developer Advocate</div>
+                <div class="job-meta">
+                  <span class="badge badge-pink">Community</span>
+                  <span>Remote (US / EU / APAC)</span>
+                  <span>AEC Evangelism & Tutorials</span>
+                </div>
+              </div>
+              <span class="btn btn-secondary" style="padding:6px 14px; font-size:12px;">Apply &rarr;</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- TRANSPARENT PRICING                            -->
+    <!-- ============================================== -->
+    <section id="pricing" class="section">
+      <div class="container">
+        <div class="section-header">
+          <span class="badge badge-pink"><em>Pricing & Access</em></span>
+          <h2 class="section-title">Transparent & Accessible.</h2>
+          <p class="section-desc">Full professional 2D CAD available for everyone, with optional cloud collaboration.</p>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Community Free Tier -->
+          <div class="pricing-card cad-box">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-tr"></div>
+            <div class="cad-corner cad-corner-bl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+
+            <div class="badge badge-cyan">COMMUNITY EDITION</div>
+            <div class="pricing-price">$0 <span style="font-size:14px; color:var(--text-muted); font-weight:500;">/ Forever Free</span></div>
+            <p style="color:var(--text-muted); font-size:13.5px; margin-bottom:24px;">Complete 2D CAD drafting engine with zero limitations for local files.</p>
+            
+            <ul class="pricing-features">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Unlimited 2D Drafting & Snapping</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Full AutoCAD .DXF Import & Export</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Dynamic Door & Window Studios</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Solar Sciagraphy & Procedural Shaders</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> High-Precision Vector PDF Export</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Standalone Windows Desktop App</li>
+            </ul>
+
+            <a href="/app.html" class="btn btn-secondary" style="width:100%;">Launch Free CAD</a>
+          </div>
+
+          <!-- Studio Pro Tier -->
+          <div class="pricing-card cad-box featured">
+            <div class="cad-corner cad-corner-tl"></div>
+            <div class="cad-corner cad-corner-tr"></div>
+            <div class="cad-corner cad-corner-bl"></div>
+            <div class="cad-corner cad-corner-br"></div>
+
+            <div class="badge" style="background:var(--accent); color:#fff;">PRO STUDIO CLOUD</div>
+            <div class="pricing-price">$12 <span style="font-size:14px; color:var(--text-muted); font-weight:500;">/ user / month</span></div>
+            <p style="color:var(--text-muted); font-size:13.5px; margin-bottom:24px;">For architectural firms, studios, and distributed design teams.</p>
+            
+            <ul class="pricing-features">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4800" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Everything in Community Free</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4800" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Cloud Project Backup & Revision History</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4800" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Multi-User Real-time Collaboration</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4800" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Shared Team Architectural Block Catalog</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4800" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Custom Title Block & Sheet Templates</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FF4800" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg> Priority Direct Technical Support</li>
+            </ul>
+
+            <a href="/signup.html" class="btn btn-primary" style="width:100%;">Start 14-Day Free Trial</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================== -->
+    <!-- RELEASE CHANGELOG & UPDATES                    -->
+    <!-- ============================================== -->
+    <section id="updates" class="section" style="border-top:1px solid var(--border);">
+      <div class="container" style="max-width: 920px;">
+        <div class="section-header">
+          <span class="badge badge-cyan mono">RELEASE CHANGELOG</span>
+          <h2 class="section-title">Latest Updates &amp; Releases</h2>
+          <p class="section-desc">Continuous weekly updates powering modern architectural drafting.</p>
+        </div>
+
+        <div class="cad-box" style="padding:28px; margin-bottom:20px; border-left:4px solid var(--accent-cyan);">
+          <div class="cad-corner cad-corner-tl"></div>
+          <div class="cad-corner cad-corner-br"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:18px;">Dynamic Door System, Window Creator Studio, Multi-Panel Division &amp; 2D Elevation CAD Generator</h3>
+            <span class="badge badge-pink mono">v0.1.0-beta.11 • 22 Aug, 2026</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:13.5px; line-height:1.6;">
+            A major architectural drafting release introducing the Dynamic Door Studio with 8 operation styles and elevation views, an interactive Window Creator Studio with recursive multi-panel division trees, ISO sash operation annotations, 1-click front elevation CAD placement on model space, and zero-break wall cut safety guardrails.
+          </p>
+        </div>
+
+        <div class="cad-box" style="padding:28px; border-left:4px solid var(--accent);">
+          <div class="cad-corner cad-corner-tl"></div>
+          <div class="cad-corner cad-corner-br"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+            <h3 style="font-size:18px;">Solar Sciagraphy, Procedural Materials &amp; 10-Layer Visual Depth</h3>
+            <span class="badge badge-cyan mono">v0.1.0-beta.10 • 17 Aug, 2026</span>
+          </div>
+          <p style="color:var(--text-muted); font-size:13.5px; line-height:1.6;">
+            Mathematical wall and furniture solar shadow casting along 4 sun angles, high-definition procedural floor textures (Terrazzo, Chevron Oak, Calacatta Marble), and a 10-layer visual depth rendering pipeline.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================== -->
+  <!-- ARCHITECTURAL FOOTER                           -->
+  <!-- ============================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-logo" style="margin-bottom:14px;">
+            <div class="brand-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2">
+                <path d="M4 20h16"/><path d="M4 4h16"/><path d="M12 4v16"/><path d="M4 12h16"/>
+              </svg>
+            </div>
+            <span>ZyneCAD</span>
+          </div>
+          <p style="color:var(--text-dim); font-size:13px; max-width:320px; line-height:1.6;">
+            The effortless CAD. High-precision 2D drafting, procedural sciagraphy, and dynamic architectural building blocks.
+          </p>
+        </div>
+
+        <div>
+          <h4 style="color:#fff; font-size:13px; margin-bottom:14px;">Product</h4>
+          <ul class="footer-links">
+            <li><a href="/app.html">Web App (Launch CAD)</a></li>
+            <li><a href="/release/ZyneCAD-Setup.exe">Windows Desktop App</a></li>
+            <li><a href="#shadows">Solar Sciagraphy & Shadows</a></li>
+            <li><a href="#openings">Dynamic Block Studios</a></li>
+            <li><a href="#updates">Release Notes</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="color:#fff; font-size:13px; margin-bottom:14px;">Company</h4>
+          <ul class="footer-links">
+            <li><a href="#team">About the Team</a></li>
+            <li><a href="#jobs">Careers & Jobs</a></li>
+            <li><a href="https://github.com/davidpaulsales/dsa-cad" target="_blank">Open Source (GitHub)</a></li>
+            <li><a href="/pricing">Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h4 style="color:#fff; font-size:13px; margin-bottom:14px;">Legal & Security</h4>
+          <ul class="footer-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms of Service</a></li>
+            <li><a href="#">Security & Local Storage</a></li>
+            <li><a href="#">Apache 2.0 License</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 ZyneCAD (David Paul Sales). Licensed under Apache-2.0.</div>
+        <div class="mono" style="font-size:11.5px; color:var(--text-dim);">Built for Architects &amp; Designers</div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+(function() {
+  function initHeroCanvas() {
+    const canvas = document.getElementById('heroDemoCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Interactive Demo State
+    const state = {
+      shadows: true,
+      shadowAngle: 135, // degrees
+      shadowDistance: 24,
+      shadowColor: 'rgba(0, 0, 0, 0.42)',
+      material: 'terrazzo', // 'terrazzo' | 'herringbone' | 'marble' | 'tile'
+      doorType: 'double', // 'single' | 'double' | 'bifold' | 'pocket'
+      zoneWashes: true,
+      time: 0,
+      mouse: { x: -1000, y: -1000, isHover: false }
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      state.mouse.x = e.clientX - rect.left;
+      state.mouse.y = e.clientY - rect.top;
+      state.mouse.isHover = true;
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      state.mouse.isHover = false;
+    });
+
+    const floorPlan = {
+      rooms: [
+        {
+          name: 'LIVING & DINING',
+          area: '38.4 m²',
+          color: 'rgba(56, 189, 248, 0.08)',
+          poly: [{x: 80, y: 70}, {x: 480, y: 70}, {x: 480, y: 350}, {x: 80, y: 350}]
+        },
+        {
+          name: 'MASTER SUITE',
+          area: '24.2 m²',
+          color: 'rgba(252, 229, 252, 0.07)',
+          poly: [{x: 480, y: 70}, {x: 780, y: 70}, {x: 780, y: 240}, {x: 480, y: 240}]
+        },
+        {
+          name: 'EN-SUITE BATH',
+          area: '8.6 m²',
+          color: 'rgba(56, 189, 248, 0.05)',
+          poly: [{x: 480, y: 240}, {x: 780, y: 240}, {x: 780, y: 350}, {x: 480, y: 350}]
+        },
+        {
+          name: 'OUTDOOR TERRACE',
+          area: '18.0 m²',
+          color: 'rgba(255, 72, 0, 0.06)',
+          poly: [{x: 80, y: 350}, {x: 780, y: 350}, {x: 780, y: 440}, {x: 80, y: 440}]
+        }
+      ],
+      walls: [
+        {p1: {x: 80, y: 70}, p2: {x: 780, y: 70}, t: 14},
+        {p1: {x: 780, y: 70}, p2: {x: 780, y: 440}, t: 14},
+        {p1: {x: 780, y: 440}, p2: {x: 80, y: 440}, t: 14},
+        {p1: {x: 80, y: 440}, p2: {x: 80, y: 70}, t: 14},
+        {p1: {x: 480, y: 70}, p2: {x: 480, y: 350}, t: 10},
+        {p1: {x: 80, y: 350}, p2: {x: 780, y: 350}, t: 12},
+        {p1: {x: 480, y: 240}, p2: {x: 780, y: 240}, t: 10}
+      ],
+      openings: [
+        {type: 'door', x: 260, y: 350, w: 90, wallDir: 'H', kind: 'main_terrace'},
+        {type: 'door', x: 480, y: 150, w: 70, wallDir: 'V', kind: 'master_entry'},
+        {type: 'door', x: 480, y: 290, w: 60, wallDir: 'V', kind: 'bath_entry'},
+        {type: 'window', x: 240, y: 70, w: 140, wallDir: 'H', kind: 'living_window'},
+        {type: 'window', x: 630, y: 70, w: 100, wallDir: 'H', kind: 'bed_window'},
+        {type: 'window', x: 780, y: 295, w: 60, wallDir: 'V', kind: 'bath_window'}
+      ],
+      furniture: [
+        {type: 'sofa', x: 130, y: 130, w: 140, h: 70},
+        {type: 'table', x: 340, y: 180, w: 80, h: 50},
+        {type: 'bed', x: 550, y: 110, w: 100, h: 100}
+      ]
+    };
+
+    function drawProceduralMaterial(ctx, rect, matType) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(rect.x, rect.y, rect.w, rect.h);
+      ctx.clip();
+
+      if (matType === 'terrazzo') {
+        ctx.fillStyle = '#0f0a22';
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        
+        const seed = Math.floor(rect.x * 13 + rect.y * 37);
+        const fleckCount = Math.floor((rect.w * rect.h) / 380);
+        const colors = ['#fce5fc', '#38bdf8', '#ff4800', '#6366f1', '#e2e8f0'];
+        
+        for (let i = 0; i < fleckCount; i++) {
+          const fx = rect.x + ((i * 7919 + seed) % rect.w);
+          const fy = rect.y + ((i * 6271 + seed) % rect.h);
+          const sz = 1.5 + (i % 3.5);
+          const color = colors[i % colors.length];
+          
+          ctx.fillStyle = color;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.arc(fx, fy, sz, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (matType === 'herringbone') {
+        ctx.fillStyle = '#0d081f';
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        const step = 20;
+        for (let x = rect.x - rect.h; x < rect.x + rect.w + rect.h; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, rect.y);
+          ctx.lineTo(x + rect.h, rect.y + rect.h);
+          ctx.stroke();
+        }
+        for (let x = rect.x + rect.w + rect.h; x >= rect.x - rect.h; x -= step) {
+          ctx.beginPath();
+          ctx.moveTo(x, rect.y);
+          ctx.lineTo(x - rect.h, rect.y + rect.h);
+          ctx.stroke();
+        }
+      } else if (matType === 'marble') {
+        ctx.fillStyle = '#0e0924';
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let x = rect.x; x <= rect.x + rect.w; x += 10) {
+          const y = rect.y + rect.h * 0.4 + Math.sin(x * 0.02) * 25 + Math.cos(x * 0.05) * 10;
+          if (x === rect.x) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(252, 229, 252, 0.09)';
+        ctx.beginPath();
+        for (let x = rect.x; x <= rect.x + rect.w; x += 10) {
+          const y = rect.y + rect.h * 0.75 + Math.sin(x * 0.03 + 2) * 30;
+          if (x === rect.x) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      } else if (matType === 'tile') {
+        ctx.fillStyle = '#0a071c';
+        ctx.fillRect(rect.x, rect.y, rect.w, rect.h);
+        
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        ctx.lineWidth = 1;
+        const tileSize = 32;
+        for (let x = rect.x; x <= rect.x + rect.w; x += tileSize) {
+          ctx.beginPath(); ctx.moveTo(x, rect.y); ctx.lineTo(x, rect.y + rect.h); ctx.stroke();
+        }
+        for (let y = rect.y; y <= rect.y + rect.h; y += tileSize) {
+          ctx.beginPath(); ctx.moveTo(rect.x, y); ctx.lineTo(rect.x + rect.w, y); ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawSciagraphy(ctx, walls, angleDeg, dist) {
+      if (!state.shadows) return;
+      
+      const rad = (angleDeg * Math.PI) / 180;
+      const dx = Math.cos(rad) * dist;
+      const dy = Math.sin(rad) * dist;
+
+      ctx.save();
+      ctx.fillStyle = state.shadowColor;
+
+      walls.forEach(w => {
+        ctx.beginPath();
+        ctx.moveTo(w.p1.x, w.p1.y);
+        ctx.lineTo(w.p2.x, w.p2.y);
+        ctx.lineTo(w.p2.x + dx, w.p2.y + dy);
+        ctx.lineTo(w.p1.x + dx, w.p1.y + dy);
+        ctx.closePath();
+        ctx.fill();
+      });
+
+      floorPlan.furniture.forEach(f => {
+        ctx.fillRect(f.x + dx * 0.5, f.y + dy * 0.5, f.w, f.h);
+      });
+
+      ctx.restore();
+    }
+
+    function drawDynamicDoor(ctx, op, doorType) {
+      const x = op.x;
+      const y = op.y;
+      const w = op.w;
+      
+      ctx.save();
+      ctx.strokeStyle = '#38BDF8';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.lineWidth = 1.8;
+
+      if (doorType === 'double') {
+        const halfW = w / 2;
+        ctx.strokeRect(x - halfW - 3, y - 6, 6, 12);
+        ctx.strokeRect(x + halfW - 3, y - 6, 6, 12);
+        
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(x - halfW, y, halfW, 0, Math.PI / 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(x + halfW, y, halfW, Math.PI / 2, Math.PI);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(x - halfW, y);
+        ctx.lineTo(x - halfW, y + halfW);
+        ctx.moveTo(x + halfW, y);
+        ctx.lineTo(x + halfW, y + halfW);
+        ctx.stroke();
+
+      } else if (doorType === 'bifold') {
+        ctx.strokeRect(x - w / 2 - 3, y - 6, 6, 12);
+        ctx.strokeRect(x + w / 2 - 3, y - 6, 6, 12);
+        
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, y);
+        ctx.lineTo(x - w / 4, y + 25);
+        ctx.lineTo(x - w / 2 + 10, y + 40);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x + w / 2, y);
+        ctx.lineTo(x + w / 4, y + 25);
+        ctx.lineTo(x + w / 2 - 10, y + 40);
+        ctx.stroke();
+
+      } else if (doorType === 'pocket') {
+        ctx.strokeRect(x - w / 2 - 3, y - 6, 6, 12);
+        ctx.strokeRect(x + w / 2 - 3, y - 6, 6, 12);
+
+        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+        ctx.strokeRect(x - w, y - 4, w / 2, 8);
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#38BDF8';
+        ctx.fillRect(x - w / 2 + 10, y - 3, w - 20, 6);
+
+      } else {
+        ctx.strokeRect(x - w / 2 - 3, y - 6, 6, 12);
+        ctx.strokeRect(x + w / 2 - 3, y - 6, 6, 12);
+        
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(x - w / 2, y, w, 0, Math.PI / 2);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(x - w / 2, y);
+        ctx.lineTo(x - w / 2, y + w);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawWindow(ctx, op) {
+      ctx.save();
+      ctx.strokeStyle = '#38BDF8';
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.15)';
+      ctx.lineWidth = 1.5;
+
+      if (op.wallDir === 'H') {
+        ctx.fillRect(op.x - op.w / 2, op.y - 6, op.w, 12);
+        ctx.strokeRect(op.x - op.w / 2, op.y - 6, op.w, 12);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(op.x - op.w / 2, op.y);
+        ctx.lineTo(op.x + op.w / 2, op.y);
+        ctx.stroke();
+      } else {
+        ctx.fillRect(op.x - 6, op.y - op.w / 2, 12, op.w);
+        ctx.strokeRect(op.x - 6, op.y - op.w / 2, 12, op.w);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.moveTo(op.x, op.y - op.w / 2);
+        ctx.lineTo(op.x, op.y + op.w / 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      state.time += 0.02;
+      const w = canvas.width / (window.devicePixelRatio || 1);
+      const h = canvas.height / (window.devicePixelRatio || 1);
+
+      ctx.clearRect(0, 0, w, h);
+
+      const scale = Math.min((w - 60) / 860, (h - 60) / 510);
+      const offsetX = (w - 860 * scale) / 2;
+      const offsetY = (h - 510 * scale) / 2;
+
+      ctx.save();
+      ctx.translate(offsetX, offsetY);
+      ctx.scale(scale, scale);
+
+      floorPlan.rooms.forEach(r => {
+        const minX = Math.min(...r.poly.map(p => p.x));
+        const minY = Math.min(...r.poly.map(p => p.y));
+        const maxX = Math.max(...r.poly.map(p => p.x));
+        const maxY = Math.max(...r.poly.map(p => p.y));
+        drawProceduralMaterial(ctx, {x: minX, y: minY, w: maxX - minX, h: maxY - minY}, state.material);
+      });
+
+      if (state.zoneWashes) {
+        floorPlan.rooms.forEach(r => {
+          ctx.fillStyle = r.color;
+          ctx.beginPath();
+          r.poly.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.closePath();
+          ctx.fill();
+
+          const cx = (r.poly[0].x + r.poly[2].x) / 2;
+          const cy = (r.poly[0].y + r.poly[2].y) / 2;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          ctx.font = '600 11.5px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(r.name, cx, cy - 8);
+
+          ctx.fillStyle = '#38BDF8';
+          ctx.font = '500 10.5px JetBrains Mono, monospace';
+          ctx.fillText(r.area, cx, cy + 10);
+          ctx.restore();
+        });
+      }
+
+      drawSciagraphy(ctx, floorPlan.walls, state.shadowAngle, state.shadowDistance);
+
+      floorPlan.furniture.forEach(f => {
+        ctx.fillStyle = '#161033';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1.2;
+        ctx.fillRect(f.x, f.y, f.w, f.h);
+        ctx.strokeRect(f.x, f.y, f.w, f.h);
+
+        if (f.type === 'sofa') {
+          ctx.fillStyle = '#23184d';
+          ctx.fillRect(f.x + 8, f.y + 8, f.w - 16, f.h - 16);
+        } else if (f.type === 'bed') {
+          ctx.fillStyle = '#22194a';
+          ctx.fillRect(f.x + 10, f.y + 20, f.w - 20, f.h - 30);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+          ctx.strokeRect(f.x + 16, f.y + 8, 30, 16);
+          ctx.strokeRect(f.x + f.w - 46, f.y + 8, 30, 16);
+        }
+      });
+
+      floorPlan.walls.forEach(w => {
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = w.t;
+        ctx.lineCap = 'square';
+        ctx.beginPath();
+        ctx.moveTo(w.p1.x, w.p1.y);
+        ctx.lineTo(w.p2.x, w.p2.y);
+        ctx.stroke();
+      });
+
+      floorPlan.openings.forEach(op => {
+        if (op.type === 'door') {
+          drawDynamicDoor(ctx, op, state.doorType);
+        } else if (op.type === 'window') {
+          drawWindow(ctx, op);
+        }
+      });
+
+      if (state.mouse.isHover) {
+        const mx = (state.mouse.x - offsetX) / scale;
+        const my = (state.mouse.y - offsetY) / scale;
+
+        ctx.save();
+        ctx.strokeStyle = '#FF4800';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+
+        ctx.beginPath();
+        ctx.moveTo(mx - 15, my);
+        ctx.lineTo(mx + 15, my);
+        ctx.moveTo(mx, my - 15);
+        ctx.lineTo(mx, my + 15);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#FF4800';
+        ctx.font = '500 10px JetBrains Mono, monospace';
+        ctx.fillText(`X:${Math.round(mx * 10)} Y:${Math.round(my * 10)}`, mx + 8, my - 8);
+        ctx.restore();
+      }
+
+      ctx.restore();
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+
+    window.setDemoShadowAngle = function(angle, btn) {
+      state.shadowAngle = angle;
+      document.querySelectorAll('.shadow-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    };
+
+    window.toggleDemoShadows = function(btn) {
+      state.shadows = !state.shadows;
+      if (btn) {
+        if (state.shadows) {
+          btn.classList.add('active');
+          btn.textContent = 'Shadows: ON';
+        } else {
+          btn.classList.remove('active');
+          btn.textContent = 'Shadows: OFF';
+        }
+      }
+    };
+
+    window.setDemoMaterial = function(mat, btn) {
+      state.material = mat;
+      document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active-cyan'));
+      if (btn) btn.classList.add('active-cyan');
+    };
+
+    window.setDemoDoorType = function(type, btn) {
+      state.doorType = type;
+      document.querySelectorAll('.door-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    };
+
+    window.toggleDemoZones = function(btn) {
+      state.zoneWashes = !state.zoneWashes;
+      if (btn) {
+        if (state.zoneWashes) {
+          btn.classList.add('active-cyan');
+          btn.textContent = 'Zones: ON';
+        } else {
+          btn.classList.remove('active-cyan');
+          btn.textContent = 'Zones: OFF';
+        }
+      }
+    };
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initHeroCanvas);
+  } else {
+    initHeroCanvas();
+  }
+})();
+  </script>
+</body>
+</html>

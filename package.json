@@ -1,0 +1,127 @@
+{
+  "name": "arch2d",
+  "version": "0.1.0",
+  "description": "Professional 2D CAD and BIM application for Windows and the web.",
+  "author": "David Paul Sales",
+  "license": "Apache-2.0",
+  "homepage": "https://archsuite.github.io/arch2d/",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "node scripts/run-desktop-from-saas.js",
+    "electron:build": "vite build && electron-builder",
+    "electron:build:msi": "vite build && electron-builder --win msi",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.1",
+    "@supabase/supabase-js": "^2.112.2",
+    "@tauri-apps/api": "^2.11.1",
+    "@tauri-apps/cli": "^2.11.4",
+    "@vitest/ui": "^4.1.10",
+    "concurrently": "^10.0.3",
+    "electron": "^43.1.0",
+    "electron-builder": "^26.15.3",
+    "jsdom": "^29.1.1",
+    "jspdf": "^4.2.1",
+    "jszip": "^3.10.1",
+    "png-to-ico": "^3.0.2",
+    "puppeteer": "^25.5.0",
+    "sharp": "^0.35.3",
+    "three": "^0.185.1",
+    "vite": "^8.1.1",
+    "vitest": "^4.1.10",
+    "wait-on": "^9.0.10"
+  },
+  "dependencies": {
+    "dwgdxf": "^2.0.1",
+    "electron-updater": "^6.8.9"
+  },
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.arch2d.app",
+    "productName": "Arch2D",
+    "artifactName": "Arch2D-${version}-Setup.${ext}",
+    "compression": "maximum",
+    "directories": {
+      "output": "C:/Temp/arch2d-build"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "msi"
+      ],
+      "icon": "public/icon.ico"
+    },
+    "msi": {
+      "oneClick": false,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "fileAssociations": [
+      {
+        "ext": "acp",
+        "name": "Arch2D Project",
+        "description": "Arch2D Drawing and BIM Project",
+        "icon": "public/icon.ico",
+        "role": "Editor"
+      },
+      {
+        "ext": "dxf",
+        "name": "AutoCAD DXF Drawing",
+        "description": "AutoCAD Drawing Exchange Format",
+        "icon": "public/icon.ico",
+        "role": "Editor"
+      },
+      {
+        "ext": "dwg",
+        "name": "AutoCAD DWG Drawing",
+        "description": "AutoCAD Native Drawing Format",
+        "icon": "public/icon.ico",
+        "role": "Editor"
+      },
+      {
+        "ext": "narrabook",
+        "name": "Narra Construction Drawing Set",
+        "description": "Narra Multi-Sheet Construction Drawing Set",
+        "icon": "public/icon.ico",
+        "role": "Editor"
+      },
+      {
+        "ext": "narra2d",
+        "name": "Narra 2D Vector Drawing",
+        "description": "Narra 2D Architectural Drawing",
+        "icon": "public/icon.ico",
+        "role": "Editor"
+      },
+      {
+        "ext": "narra3d",
+        "name": "Narra 3D Model",
+        "description": "Narra 3D Architectural Model",
+        "icon": "public/icon.ico",
+        "role": "Editor"
+      }
+    ],
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "uninstallDisplayName": "Arch2D Uninstaller",
+      "installerIcon": "public/icon.ico",
+      "uninstallerIcon": "public/icon.ico"
+    }
+  }
+}

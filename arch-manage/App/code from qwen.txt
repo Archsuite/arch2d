@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>ArchiTrack — Residential Project Monitor</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.8/index.min.css" />
+<style>
+  * { font-family: 'Inter', sans-serif; }
+  body { background: #f5f5f4; }
+  .sidebar-link.active { background: #1c1917; color: #fff; }
+  .sidebar-link:hover:not(.active) { background: #e7e5e4; }
+  .tab-btn.active { border-bottom: 2px solid #1c1917; color: #1c1917; font-weight: 600; }
+  .phase-dot { width: 14px; height: 14px; border-radius: 50%; }
+  .phase-line { height: 2px; flex: 1; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .stat-card { border-left: 4px solid #1c1917; }
+  .btn-primary { background: #1c1917; color: #fff; }
+  .btn-primary:hover { background: #292524; }
+  .btn-ghost { background: #f5f5f4; color: #1c1917; }
+  .btn-ghost:hover { background: #e7e5e4; }
+  .progress-bar { height: 8px; background: #e7e5e4; border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #1c1917; transition: width 0.5s ease; }
+  .status-badge { padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
+  .status-active { background: #dcfce7; color: #166534; }
+  .status-design { background: #dbeafe; color: #1e40af; }
+  .status-completed { background: #f3f4f6; color: #374151; }
+  .status-pending { background: #fef3c7; color: #92400e; }
+  .status-issue { background: #fee2e2; color: #991b1b; }
+  .modal-overlay { background: rgba(0,0,0,0.5); }
+  .scroll-area { max-height: 400px; overflow-y: auto; }
+  .scroll-area::-webkit-scrollbar { width: 6px; }
+  .scroll-area::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 3px; }
+  .fade-in { animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .site-thumb { aspect-ratio: 4/3; object-fit: cover; }
+  .gantt-bar { height: 24px; border-radius: 4px; position: relative; }
+  input, select, textarea { outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: #1c1917; }
+</style>
+</head>
+<body class="text-stone-800">
+
+<div class="flex min-h-screen">
+  <!-- Sidebar -->
+  <aside class="w-64 bg-stone-50 border-r border-stone-200 flex flex-col fixed h-screen">
+    <div class="p-6 border-b border-stone-200">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 bg-stone-900 rounded-lg flex items-center justify-center">
+          <i class="fa-solid fa-compass-drafting text-white text-sm"></i>
+        </div>
+        <div>
+          <div class="font-bold text-stone-900 leading-tight">ArchiTrack</div>
+          <div class="text-xs text-stone-500">Project Monitor</div>
+        </div>
+      </div>
+    </div>
+    <nav class="flex-1 p-3 space-y-1">
+      <button onclick="showView('dashboard')" class="sidebar-link active w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="dashboard">
+        <i class="fa-solid fa-grid-2 w-5"></i> Dashboard
+      </button>
+      <button onclick="showView('projects')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="projects">
+        <i class="fa-solid fa-building w-5"></i> Projects
+      </button>
+      <div class="pt-3 pb-1 px-4 text-xs font-semibold text-stone-400 uppercase tracking-wider">Monitoring</div>
+      <button onclick="showView('manpower')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="manpower">
+        <i class="fa-solid fa-users w-5"></i> Manpower
+      </button>
+      <button onclick="showView('quality')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="quality">
+        <i class="fa-solid fa-clipboard-check w-5"></i> Quality
+      </button>
+      <button onclick="showView('materials')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="materials">
+        <i class="fa-solid fa-cubes w-5"></i> Materials
+      </button>
+      <button onclick="showView('cost')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="cost">
+        <i class="fa-solid fa-coins w-5"></i> Cost
+      </button>
+      <button onclick="showView('progress')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="progress">
+        <i class="fa-solid fa-chart-line w-5"></i> Progress
+      </button>
+      <button onclick="showView('sitephotos')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="sitephotos">
+        <i class="fa-solid fa-images w-5"></i> Site Photos
+      </button>
+      <div class="pt-3 pb-1 px-4 text-xs font-semibold text-stone-400 uppercase tracking-wider">Admin</div>
+      <button onclick="showView('reports')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="reports">
+        <i class="fa-solid fa-file-lines w-5"></i> Reports
+      </button>
+      <button onclick="showView('meetings')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="meetings">
+        <i class="fa-solid fa-handshake w-5"></i> Meetings
+      </button>
+      <button onclick="showView('purchases')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="purchases">
+        <i class="fa-solid fa-cart-shopping w-5"></i> Purchases
+      </button>
+      <button onclick="showView('permits')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="permits">
+        <i class="fa-solid fa-stamp w-5"></i> Permits
+      </button>
+      <button onclick="showView('safety')" class="sidebar-link w-full text-left px-4 py-2.5 rounded-lg flex items-center gap-3 text-sm" data-view="safety">
+        <i class="fa-solid fa-helmet-safety w-5"></i> Safety
+      </button>
+    </nav>
+    <div class="p-4 border-t border-stone-200">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-full bg-stone-300 flex items-center justify-center font-semibold text-stone-700">AR</div>
+        <div class="flex-1 min-w-0">
+          <div class="text-sm font-medium truncate">Arch. Rivera</div>
+          <div class="text-xs text-stone-500 truncate">Private Practice</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="flex-1 ml-64">
+    <!-- Top Bar -->
+    <header class="bg-white border-b border-stone-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+      <div>
+        <div class="text-xs text-stone-500" id="breadcrumb">Dashboard</div>
+        <h1 class="text-xl font-bold text-stone-900" id="pageTitle">Overview</h1>
+      </div>
+      <div class="flex items-center gap-3">
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-sm"></i>
+          <input type="text" placeholder="Search projects..." class="pl-9 pr-4 py-2 bg-stone-50 border border-stone-200 rounded-lg text-sm w-64" id="globalSearch" oninput="handleSearch(this.value)"/>
+        </div>
+        <button class="btn-ghost px-3 py-2 rounded-lg text-sm"><i class="fa-solid fa-bell"></i></button>
+        <button onclick="openModal('newProjectModal')" class="btn-primary px-4 py-2 rounded-lg text-sm font-medium"><i class="fa-solid fa-plus mr-2"></i>New Project</button>
+      </div>
+    </header>
+
+    <!-- Content -->
+    <div class="p-8" id="content"></div>
+  </main>
+</div>
+
+<!-- New Project Modal -->
+<div id="newProjectModal" class="fixed inset-0 modal-overlay hidden z-50 flex items-center justify-center">
+  <div class="bg-white rounded-2xl w-full max-w-lg p-6 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold">New Residential Project</h2>
+      <button onclick="closeModal('newProjectModal')" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <form onsubmit="addProject(event)" class="space-y-3">
+      <div>
+        <label class="text-xs font-semibold text-stone-600">Project Name</label>
+        <input type="text" id="npName" required class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-stone-600">Client</label>
+        <input type="text" id="npClient" required class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-stone-600">Location</label>
+          <input type="text" id="npLocation" required class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-600">Budget (₱)</label>
+          <input type="number" id="npBudget" required class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-stone-600">Start Date</label>
+          <input type="date" id="npStart" required class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-stone-600">Target End</label>
+          <input type="date" id="npEnd" required class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/>
+        </div>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-stone-600">Current Phase</label>
+        <select id="npPhase" class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm">
+          <option>Pre-Design</option><option>Schematic</option><option>Design Development</option><option>Construction</option><option>Turnover</option>
+        </select>
+      </div>
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="closeModal('newProjectModal')" class="btn-ghost flex-1 py-2 rounded-lg text-sm font-medium">Cancel</button>
+        <button type="submit" class="btn-primary flex-1 py-2 rounded-lg text-sm font-medium">Create Project</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Generic Entry Modal -->
+<div id="entryModal" class="fixed inset-0 modal-overlay hidden z-50 flex items-center justify-center">
+  <div class="bg-white rounded-2xl w-full max-w-lg p-6 fade-in">
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-lg font-bold" id="entryModalTitle">Add Entry</h2>
+      <button onclick="closeModal('entryModal')" class="text-stone-400 hover:text-stone-700"><i class="fa-solid fa-xmark text-xl"></i></button>
+    </div>
+    <form onsubmit="submitEntry(event)" id="entryForm" class="space-y-3"></form>
+  </div>
+</div>
+
+<script>
+// ============ DATA ============
+const IMAGES = {
+  villa: 'https://image.qwenlm.ai/public_source/d98b3a93-03dc-4905-80e8-c3efb1033107/165eede68-da5e-49b0-beb7-2e6e87282e07.png',
+  construction: 'https://image.qwenlm.ai/public_source/d98b3a93-03dc-4905-80e8-c3efb1033107/199430d60-00e2-4a8b-b477-c8d2cb7baa01.png',
+  blueprint: 'https://image.qwenlm.ai/public_source/d98b3a93-03dc-4905-80e8-c3efb1033107/147a60be9-9391-46dc-864e-6f2cb971d66a.png',
+  interior: 'https://image.qwenlm.ai/public_source/d98b3a93-03dc-4905-80e8-c3efb1033107/171400612-0844-4de2-a2ba-a17ca2653427.png'
+};
+
+const PHASES = ['Pre-Design', 'Schematic', 'Design Development', 'Construction', 'Turnover'];
+const PHASE_COLORS = { 'Pre-Design': '#a8a29e', 'Schematic': '#78716c', 'Design Development': '#44403c', 'Construction': '#1c1917', 'Turnover': '#0f172a' };
+
+let projects = [
+  {
+    id: 1, name: 'Rivera Residence', client: 'Mr. & Mrs. Santos', location: 'Quezon City',
+    budget: 8500000, start: '2026-03-01', end: '2026-11-30', phase: 'Construction',
+    progress: 62, image: IMAGES.construction,
+    manpower: [
+      { date: '2026-06-29', trade: 'Mason', count: 4, hours: 32 },
+      { date: '2026-06-29', trade: 'Carpenter', count: 2, hours: 16 },
+      { date: '2026-06-29', trade: 'Electrician', count: 1, hours: 8 },
+      { date: '2026-06-30', trade: 'Mason', count: 5, hours: 40 },
+      { date: '2026-06-30', trade: 'Carpenter', count: 2, hours: 16 },
+      { date: '2026-07-01', trade: 'Mason', count: 4, hours: 32 },
+      { date: '2026-07-01', trade: 'Plumber', count: 2, hours: 16 }
+    ],
+    quality: [
+      { date: '2026-06-28', item: 'Column alignment check', status: 'Pass', notes: 'Within tolerance' },
+      { date: '2026-06-29', item: 'Concrete slump test', status: 'Pass', notes: '100mm slump' },
+      { date: '2026-06-30', item: 'Rebar spacing verification', status: 'Issue', notes: 'Needs correction on grid B3' }
+    ],
+    materials: [
+      { item: 'Portland Cement (40kg)', unit: 'bags', qty: 120, delivered: 95, supplier: 'Holcim' },
+      { item: 'CHB 4"', unit: 'pcs', qty: 2400, delivered: 1800, supplier: 'Cement Corp' },
+      { item: 'Steel Bar #4', unit: 'pcs', qty: 300, delivered: 300, supplier: 'SteelAsia' },
+      { item: 'Sand', unit: 'cu.m', qty: 40, delivered: 28, supplier: 'Local' }
+    ],
+    costs: [
+      { category: 'Foundation', budget: 850000, spent: 820000 },
+      { category: 'Structural', budget: 1700000, spent: 1450000 },
+      { category: 'Architectural', budget: 2550000, spent: 1200000 },
+      { category: 'MEP', budget: 1275000, spent: 480000 },
+      { category: 'Finishes', budget: 2125000, spent: 150000 }
+    ],
+    milestones: [
+      { name: 'Foundation Complete', date: '2026-04-15', done: true },
+      { name: 'Structural Frame', date: '2026-06-20', done: true },
+      { name: 'Roofing', date: '2026-07-30', done: false },
+      { name: 'MEP Rough-in', date: '2026-08-30', done: false },
+      { name: 'Finishes', date: '2026-10-15', done: false },
+      { name: 'Turnover', date: '2026-11-30', done: false }
+    ],
+    photos: [
+      { url: IMAGES.construction, caption: 'Bricklaying progress - East wall', date: '2026-06-30' },
+      { url: IMAGES.interior, caption: 'Window installation', date: '2026-06-28' }
+    ],
+    reports: [
+      { title: 'Weekly Progress Report W26', date: '2026-06-30', type: 'Weekly' },
+      { title: 'Monthly Cost Report June', date: '2026-06-30', type: 'Monthly' }
+    ],
+    meetings: [
+      { date: '2026-07-05', title: 'Site Coordination Meeting', attendees: 'Client, Contractor, Architect', notes: 'Roofing schedule review' },
+      { date: '2026-06-28', title: 'Design Clarification', attendees: 'Client, Architect', notes: 'Kitchen layout finalized' }
+    ],
+    purchases: [
+      { item: 'Roofing Sheets (G.I.)', qty: 120, unit: 'pcs', cost: 180000, vendor: 'MetalWorks', status: 'Delivered' },
+      { item: 'PVC Pipes 4"', qty: 50, unit: 'pcs', cost: 25000, vendor: 'Neltex', status: 'Ordered' },
+      { item: 'Tiles - Floor', qty: 200, unit: 'sqm', cost: 240000, vendor: 'Mariwasa', status: 'Pending' }
+    ],
+    permits: [
+      { name: 'Building Permit', status: 'Approved', date: '2026-02-15', expiry: '2027-02-15' },
+      { name: 'Barangay Clearance', status: 'Approved', date: '2026-02-10', expiry: '2027-02-10' },
+      { name: 'Occupancy Permit', status: 'Pending', date: '-', expiry: '-' }
+    ],
+    safety: [
+      { date: '2026-06-29', type: 'Inspection', finding: 'All PPE compliant', severity: 'OK' },
+      { date: '2026-06-27', type: 'Incident', finding: 'Minor cut - first aid applied', severity: 'Low' }
+    ]
+  },
+  {
+    id: 2, name: 'Cruz Family Home', client: 'Engr. Cruz', location: 'Makati',
+    budget: 12000000, start: '2026-05-15', end: '2027-03-30', phase: 'Design Development',
+    progress: 35, image: IMAGES.blueprint,
+    manpower: [
+      { date: '2026-07-01', trade: 'Draftsman', count: 1, hours: 8 },
+      { date: '2026-06-30', trade: 'Draftsman', count: 1, hours: 8 }
+    ],
+    quality: [{ date: '2026-06-25', item: 'Design code compliance', status: 'Pass', notes: 'NBCP checked' }],
+    materials: [],
+    costs: [{ category: 'Design Fees', budget: 600000, spent: 210000 }],
+    milestones: [
+      { name: 'Pre-Design Complete', date: '2026-05-30', done: true },
+      { name: 'Schematic Approved', date: '2026-06-20', done: true },
+      { name: 'Design Development', date: '2026-07-30', done: false },
+      { name: 'Construction Docs', date: '2026-09-15', done: false },
+      { name: 'Permit Filing', date: '2026-10-15', done: false }
+    ],
+    photos: [{ url: IMAGES.blueprint, caption: 'Working drawings review', date: '2026-06-28' }],
+    reports: [{ title: 'Design Progress Report', date: '2026-06-30', type: 'Monthly' }],
+    meetings: [{ date: '2026-07-02', title: 'DD Review with Client', attendees: 'Client, Architect', notes: 'Material selection' }],
+    purchases: [{ item: '3D Rendering Software', qty: 1, unit: 'license', cost: 45000, vendor: 'Autodesk', status: 'Delivered' }],
+    permits: [{ name: 'Locational Clearance', status: 'Approved', date: '2026-05-20', expiry: '2027-05-20' }],
+    safety: []
+  },
+  {
+    id: 3, name: 'Garcia Beach House', client: 'Mrs. Garcia', location: 'Nasugbu, Batangas',
+    budget: 15000000, start: '2025-08-01', end: '2026-06-30', phase: 'Turnover',
+    progress: 98, image: IMAGES.villa,
+    manpower: [{ date: '2026-06-30', trade: 'Finishing Crew', count: 3, hours: 24 }],
+    quality: [{ date: '2026-06-28', item: 'Final inspection', status: 'Pass', notes: 'Punch list complete' }],
+    materials: [],
+    costs: [{ category: 'Total', budget: 15000000, spent: 14720000 }],
+    milestones: [{ name: 'Turnover', date: '2026-07-05', done: false }],
+    photos: [{ url: IMAGES.villa, caption: 'Completed exterior', date: '2026-06-29' }],
+    reports: [{ title: 'Final Report', date: '2026-06-30', type: 'Final' }],
+    meetings: [{ date: '2026-07-05', title: 'Turnover Ceremony', attendees: 'Client, Architect, Contractor', notes: 'Key handover' }],
+    purchases: [],
+    permits: [{ name: 'Occupancy Permit', status: 'Approved', date: '2026-06-25', expiry: '-' }],
+    safety: [{ date: '2026-06-30', type: 'Inspection', finding: 'Site cleared', severity: 'OK' }]
+  }
+];
+
+let currentView = 'dashboard';
+let currentProjectId = null;
+let currentTab = 'overview';
+let entryContext = null;
+
+// ============ HELPERS ============
+const fmt = n => '₱' + Number(n).toLocaleString();
+const fmtDate = d => { const dt = new Date(d); return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+const today = () => new Date().toISOString().split('T')[0];
+
+function getProject(id) { return projects.find(p => p.id === id); }
+
+function phaseIndex(phase) { return PHASES.indexOf(phase); }
+
+function getPhaseStatus(project) {
+  const idx = phaseIndex(project.phase);
+  return PHASES.map((p, i) => ({ name: p, status: i < idx ? 'done' : i === idx ? 'current' : 'pending' }));
+}
+
+// ============ NAVIGATION ============
+function showView(view, projectId) {
+  currentView = view;
+  currentProjectId = projectId || null;
+  document.querySelectorAll('.sidebar-link').forEach(el => el.classList.remove('active'));
+  const activeBtn = document.querySelector(`.sidebar-link[data-view="${view}"]`);
+  if (activeBtn) activeBtn.classList.add('active');
+
+  const titles = {
+    dashboard: 'Overview', projects: 'All Projects', manpower: 'Manpower Log',
+    quality: 'Quality Control', materials: 'Materials Tracker', cost: 'Cost Management',
+    progress: 'Progress Timeline', sitephotos: 'Site Photos', reports: 'Reports',
+    meetings: 'Meetings', purchases: 'Purchases', permits: 'Permits', safety: 'Safety Log'
+  };
+  document.getElementById('pageTitle').textContent = titles[view] || 'Dashboard';
+  document.getElementById('breadcrumb').textContent = view === 'dashboard' ? 'Dashboard' : (projectId ? `Project / ${titles[view]}` : titles[view]);
+
+  renderView();
+}
+
+function renderView() {
+  const content = document.getElementById('content');
+  content.innerHTML = '';
+  const renderers = {
+    dashboard: renderDashboard,
+    projects: renderProjects,
+    manpower: () => renderProjectTab('manpower'),
+    quality: () => renderProjectTab('quality'),
+    materials: () => renderProjectTab('materials'),
+    cost: () => renderProjectTab('cost'),
+    progress: () => renderProjectTab('progress'),
+    sitephotos: () => renderProjectTab('sitephotos'),
+    reports: () => renderProjectTab('reports'),
+    meetings: () => renderProjectTab('meetings'),
+    purchases: () => renderProjectTab('purchases'),
+    permits: () => renderProjectTab('permits'),
+    safety: () => renderProjectTab('safety')
+  };
+  (renderers[currentView] || renderDashboard)(content);
+}
+
+// ============ DASHBOARD ============
+function renderDashboard(container) {
+  const totalProjects = projects.length;
+  const activeProjects = projects.filter(p => p.phase === 'Construction').length;
+  const designProjects = projects.filter(p => ['Pre-Design', 'Schematic', 'Design Development'].includes(p.phase)).length;
+  const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
+  const totalSpent = projects.reduce((s, p) => s + p.costs.reduce((a, c) => a + c.spent, 0), 0);
+  const todayIssues = projects.reduce((s, p) => s + p.quality.filter(q => q.status === 'Issue').length, 0);
+
+  container.innerHTML = `
+    <div class="fade-in">
+      <!-- Stats -->
+      <div class="grid grid-cols-4 gap-4 mb-6">
+        <div class="card stat-card p-5">
+          <div class="text-xs text-stone-500 uppercase tracking-wider">Active Projects</div>
+          <div class="text-3xl font-bold text-stone-900 mt-2">${activeProjects}</div>
+          <div class="text-xs text-stone-500 mt-1">of ${totalProjects} total</div>
+        </div>
+        <div class="card stat-card p-5" style="border-left-color: #64748b">
+          <div class="text-xs text-stone-500 uppercase tracking-wider">In Design</div>
+          <div class="text-3xl font-bold text-stone-900 mt-2">${designProjects}</div>
+          <div class="text-xs text-stone-500 mt-1">Pre-design to DD</div>
+        </div>
+        <div class="card stat-card p-5" style="border-left-color: #16a34a">
+          <div class="text-xs text-stone-500 uppercase tracking-wider">Total Budget</div>
+          <div class="text-3xl font-bold text-stone-900 mt-2">${fmt(totalBudget)}</div>
+          <div class="text-xs text-stone-500 mt-1">Spent: ${fmt(totalSpent)}</div>
+        </div>
+        <div class="card stat-card p-5" style="border-left-color: #dc2626">
+          <div class="text-xs text-stone-500 uppercase tracking-wider">Open Issues</div>
+          <div class="text-3xl font-bold text-stone-900 mt-2">${todayIssues}</div>
+          <div class="text-xs text-stone-500 mt-1">Quality concerns</div>
+        </div>
+      </div>
+
+      <!-- Projects Grid -->
+      <div class="mb-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold">Your Projects</h2>
+          <button onclick="showView('projects')" class="text-sm text-stone-600 hover:text-stone-900">View all →</button>
+        </div>
+        <div class="grid grid-cols-3 gap-4">
+          ${projects.map(p => projectCard(p)).join('')}
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-2 gap-4">
+        <div class="card p-5">
+          <h3 class="font-bold mb-4">Budget vs Spent by Project</h3>
+          <canvas id="budgetChart" height="220"></canvas>
+        </div>
+        <div class="card p-5">
+          <h3 class="font-bold mb-4">Overall Progress</h3>
+          <canvas id="progressChart" height="220"></canvas>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Charts
+  setTimeout(() => {
+    new Chart(document.getElementById('budgetChart'), {
+      type: 'bar',
+      data: {
+        labels: projects.map(p => p.name.split(' ')[0]),
+        datasets: [
+          { label: 'Budget', data: projects.map(p => p.budget), backgroundColor: '#d6d3d1' },
+          { label: 'Spent', data: projects.map(p => p.costs.reduce((a, c) => a + c.spent, 0)), backgroundColor: '#1c1917' }
+        ]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true, ticks: { callback: v => '₱' + (v/1000000).toFixed(1) + 'M' } } } }
+    });
+    new Chart(document.getElementById('progressChart'), {
+      type: 'doughnut',
+      data: {
+        labels: projects.map(p => p.name.split(' ')[0]),
+        datasets: [{ data: projects.map(p => p.progress), backgroundColor: ['#1c1917', '#78716c', '#a8a29e'] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }, 50);
+}
+
+function projectCard(p) {
+  const phaseStatus = getPhaseStatus(p);
+  const phaseIdx = phaseIndex(p.phase);
+  const statusClass = p.phase === 'Construction' ? 'status-active' : p.phase === 'Turnover' ? 'status-completed' : 'status-design';
+  return `
+    <div class="card overflow-hidden cursor-pointer hover:shadow-lg transition" onclick="openProject(${p.id})">
+      <div class="relative h-40 bg-stone-200">
+        <img src="${p.image}" class="w-full h-full object-cover"/>
+        <span class="absolute top-3 right-3 status-badge ${statusClass}">${p.phase}</span>
+      </div>
+      <div class="p-4">
+        <div class="font-bold text-stone-900">${p.name}</div>
+        <div class="text-xs text-stone-500 mt-0.5">${p.client} · ${p.location}</div>
+        <div class="mt-3">
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-stone-500">Progress</span>
+            <span class="font-semibold">${p.progress}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width: ${p.progress}%"></div></div>
+        </div>
+        <div class="mt-3 flex items-center gap-1">
+          ${phaseStatus.map((s, i) => `
+            <div class="phase-dot" style="background: ${s.status === 'done' ? '#1c1917' : s.status === 'current' ? '#78716c' : '#e7e5e4'}"></div>
+            ${i < phaseStatus.length - 1 ? `<div class="phase-line" style="background: ${i < phaseIdx ? '#1c1917' : '#e7e5e4'}"></div>` : ''}
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============ PROJECTS LIST ============
+function renderProjects(container) {
+  container.innerHTML = `
+    <div class="fade-in">
+      <div class="grid grid-cols-3 gap-4">
+        ${projects.map(p => projectCard(p)).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openProject(id) {
+  currentProjectId = id;
+  currentTab = 'overview';
+  const p = getProject(id);
+  document.getElementById('pageTitle').textContent = p.name;
+  document.getElementById('breadcrumb').textContent = 'Projects / ' + p.name;
+  renderProjectDetail();
+}
+
+function renderProjectDetail() {
+  const p = getProject(currentProjectId);
+  const content = document.getElementById('content');
+  const tabs = [
+    { id: 'overview', label: 'Overview', icon: 'fa-grid-2' },
+    { id: 'manpower', label: 'Manpower', icon: 'fa-users' },
+    { id: 'quality', label: 'Quality', icon: 'fa-clipboard-check' },
+    { id: 'materials', label: 'Materials', icon: 'fa-cubes' },
+    { id: 'cost', label: 'Cost', icon: 'fa-coins' },
+    { id: 'progress', label: 'Progress', icon: 'fa-chart-line' },
+    { id: 'sitephotos', label: 'Photos', icon: 'fa-images' },
+    { id: 'reports', label: 'Reports', icon: 'fa-file-lines' },
+    { id: 'meetings', label: 'Meetings', icon: 'fa-handshake' },
+    { id: 'purchases', label: 'Purchases', icon: 'fa-cart-shopping' },
+    { id: 'permits', label: 'Permits', icon: 'fa-stamp' },
+    { id: 'safety', label: 'Safety', icon: 'fa-helmet-safety' }
+  ];
+
+  content.innerHTML = `
+    <div class="fade-in">
+      <div class="flex gap-2 mb-6 overflow-x-auto">
+        ${tabs.map(t => `
+          <button onclick="switchTab('${t.id}')" class="tab-btn ${currentTab === t.id ? 'active' : ''} px-4 py-2 text-sm whitespace-nowrap flex items-center gap-2 text-stone-600">
+            <i class="fa-solid ${t.icon}"></i> ${t.label}
+          </button>
+        `).join('')}
+      </div>
+      <div id="tabContent"></div>
+    </div>
+  `;
+  renderTabContent();
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  renderProjectDetail();
+}
+
+function renderTabContent() {
+  const p = getProject(currentProjectId);
+  const tc = document.getElementById('tabContent');
+  const renderers = {
+    overview: renderOverview, manpower: renderManpower, quality: renderQuality,
+    materials: renderMaterials, cost: renderCost, progress: renderProgress,
+    sitephotos: renderSitePhotos, reports: renderReports, meetings: renderMeetings,
+    purchases: renderPurchases, permits: renderPermits, safety: renderSafety
+  };
+  (renderers[currentTab] || renderOverview)(tc, p);
+}
+
+function renderProjectTab(tab) {
+  // When coming from sidebar, show project selector first
+  const content = document.getElementById('content');
+  content.innerHTML = `
+    <div class="fade-in">
+      <div class="grid grid-cols-3 gap-4">
+        ${projects.map(p => `
+          <div class="card p-5 cursor-pointer hover:shadow-lg transition" onclick="openProjectAndTab(${p.id}, '${tab}')">
+            <div class="flex items-start gap-3">
+              <img src="${p.image}" class="w-16 h-16 rounded-lg object-cover"/>
+              <div class="flex-1">
+                <div class="font-bold">${p.name}</div>
+                <div class="text-xs text-stone-500">${p.client}</div>
+                <span class="status-badge ${p.phase === 'Construction' ? 'status-active' : 'status-design'} mt-2 inline-block">${p.phase}</span>
+              </div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function openProjectAndTab(id, tab) {
+  currentProjectId = id;
+  currentTab = tab;
+  renderProjectDetail();
+}
+
+// ============ OVERVIEW TAB ============
+function renderOverview(container, p) {
+  const totalSpent = p.costs.reduce((a, c) => a + c.spent, 0);
+  const totalBudget = p.costs.reduce((a, c) => a + c.budget, 0);
+  const phaseStatus = getPhaseStatus(p);
+  const todayManpower = p.manpower.filter(m => m.date === today()).reduce((a, m) => a + m.count, 0);
+  const openIssues = p.quality.filter(q => q.status === 'Issue').length;
+  const pendingPermits = p.permits.filter(pm => pm.status === 'Pending').length;
+
+  container.innerHTML = `
+    <div class="grid grid-cols-4 gap-4 mb-6">
+      <div class="card p-4">
+        <div class="text-xs text-stone-500">Overall Progress</div>
+        <div class="text-2xl font-bold mt-1">${p.progress}%</div>
+        <div class="progress-bar mt-2"><div class="progress-fill" style="width: ${p.progress}%"></div></div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-stone-500">Budget Used</div>
+        <div class="text-2xl font-bold mt-1">${Math.round(totalSpent/totalBudget*100)}%</div>
+        <div class="text-xs text-stone-500 mt-1">${fmt(totalSpent)} / ${fmt(totalBudget)}</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-stone-500">Manpower Today</div>
+        <div class="text-2xl font-bold mt-1">${todayManpower}</div>
+        <div class="text-xs text-stone-500 mt-1">workers on site</div>
+      </div>
+      <div class="card p-4">
+        <div class="text-xs text-stone-500">Open Issues</div>
+        <div class="text-2xl font-bold mt-1">${openIssues + pendingPermits}</div>
+        <div class="text-xs text-stone-500 mt-1">${openIssues} quality · ${pendingPermits} permits</div>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4">
+      <div class="card p-5 col-span-2">
+        <h3 class="font-bold mb-4">Design Stage Workflow</h3>
+        <div class="flex items-center gap-2">
+          ${phaseStatus.map((s, i) => `
+            <div class="flex-1 text-center">
+              <div class="phase-dot mx-auto ${s.status === 'done' ? 'bg-stone-900' : s.status === 'current' ? 'bg-stone-500 ring-4 ring-stone-200' : 'bg-stone-200'}"></div>
+              <div class="text-xs mt-2 font-medium ${s.status === 'current' ? 'text-stone-900' : 'text-stone-500'}">${s.name}</div>
+              ${s.status === 'current' ? '<div class="text-xs text-stone-400 mt-0.5">Current</div>' : ''}
+            </div>
+            ${i < phaseStatus.length - 1 ? `<div class="phase-line" style="background: ${s.status === 'done' ? '#1c1917' : '#e7e5e4'}"></div>` : ''}
+          `).join('')}
+        </div>
+        <div class="mt-6">
+          <h4 class="text-sm font-semibold mb-3">Upcoming Milestones</h4>
+          <div class="space-y-2">
+            ${p.milestones.filter(m => !m.done).slice(0, 4).map(m => `
+              <div class="flex items-center justify-between py-2 border-b border-stone-100">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-lg bg-stone-100 flex items-center justify-center"><i class="fa-solid fa-flag text-stone-600 text-sm"></i></div>
+                  <div>
+                    <div class="text-sm font-medium">${m.name}</div>
+                    <div class="text-xs text-stone-500">${fmtDate(m.date)}</div>
+                  </div>
+                </div>
+                <span class="status-badge status-pending">Upcoming</span>
+              </div>
+            `).join('') || '<div class="text-sm text-stone-500">All milestones complete!</div>'}
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-5">
+        <h3 class="font-bold mb-4">Recent Activity</h3>
+        <div class="space-y-3 scroll-area">
+          ${[
+            ...p.manpower.slice(-3).map(m => ({ icon: 'fa-users', color: 'bg-blue-100 text-blue-700', text: `${m.trade} · ${m.count} workers`, date: m.date })),
+            ...p.quality.slice(-2).map(q => ({ icon: q.status === 'Issue' ? 'fa-triangle-exclamation' : 'fa-check', color: q.status === 'Issue' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700', text: q.item, date: q.date })),
+            ...p.meetings.slice(-2).map(m => ({ icon: 'fa-handshake', color: 'bg-purple-100 text-purple-700', text: m.title, date: m.date }))
+          ].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map(a => `
+            <div class="flex gap-3">
+              <div class="w-8 h-8 rounded-lg ${a.color} flex items-center justify-center flex-shrink-0"><i class="fa-solid ${a.icon} text-xs"></i></div>
+              <div class="flex-1 min-w-0">
+                <div class="text-sm truncate">${a.text}</div>
+                <div class="text-xs text-stone-500">${fmtDate(a.date)}</div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============ MANPOWER ============
+function renderManpower(container, p) {
+  const byDate = {};
+  p.manpower.forEach(m => { if (!byDate[m.date]) byDate[m.date] = []; byDate[m.date].push(m); });
+  const dates = Object.keys(byDate).sort().reverse();
+  const totalHours = p.manpower.reduce((a, m) => a + m.hours, 0);
+  const totalWorkers = p.manpower.reduce((a, m) => a + m.count, 0);
+
+  container.innerHTML = `
+    <div class="grid grid-cols-4 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs text-stone-500">Total Workers Logged</div><div class="text-2xl font-bold mt-1">${totalWorkers}</div></div>
+      <div class="card p-4"><div class="text-xs text-stone-500">Total Hours</div><div class="text-2xl font-bold mt-1">${totalHours}</div></div>
+      <div class="card p-4"><div class="text-xs text-stone-500">Avg Daily Workers</div><div class="text-2xl font-bold mt-1">${dates.length ? Math.round(totalWorkers/dates.length) : 0}</div></div>
+      <div class="card p-4"><div class="text-xs text-stone-500">Active Trades</div><div class="text-2xl font-bold mt-1">${[...new Set(p.manpower.map(m => m.trade))].length}</div></div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Daily Manpower Log</h3>
+        <button onclick="openEntryModal('manpower')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Entry</button>
+      </div>
+      <table class="w-full text-sm">
+        <thead><tr class="border-b border-stone-200 text-left text-xs text-stone-500">
+          <th class="py-2">Date</th><th>Trade</th><th>Workers</th><th>Hours</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${p.manpower.slice().reverse().map((m, i) => `
+            <tr class="border-b border-stone-100">
+              <td class="py-3">${fmtDate(m.date)}</td>
+              <td class="font-medium">${m.trade}</td>
+              <td>${m.count}</td>
+              <td>${m.hours}</td>
+              <td class="text-right"><button onclick="deleteEntry('manpower', ${p.manpower.length - 1 - i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button></td>
+            </tr>
+          `).join('') || '<tr><td colspan="5" class="py-8 text-center text-stone-400">No entries yet</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ============ QUALITY ============
+function renderQuality(container, p) {
+  const pass = p.quality.filter(q => q.status === 'Pass').length;
+  const issues = p.quality.filter(q => q.status === 'Issue').length;
+  container.innerHTML = `
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs text-stone-500">Total Checks</div><div class="text-2xl font-bold mt-1">${p.quality.length}</div></div>
+      <div class="card p-4" style="border-left: 4px solid #16a34a"><div class="text-xs text-stone-500">Passed</div><div class="text-2xl font-bold mt-1 text-green-700">${pass}</div></div>
+      <div class="card p-4" style="border-left: 4px solid #dc2626"><div class="text-xs text-stone-500">Issues</div><div class="text-2xl font-bold mt-1 text-red-700">${issues}</div></div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Quality Control Log</h3>
+        <button onclick="openEntryModal('quality')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Check</button>
+      </div>
+      <div class="space-y-2">
+        ${p.quality.slice().reverse().map((q, i) => `
+          <div class="flex items-center gap-3 p-3 bg-stone-50 rounded-lg">
+            <div class="w-10 h-10 rounded-lg ${q.status === 'Issue' ? 'bg-red-100 text-red-700' : 'bg-green-100 text-green-700'} flex items-center justify-center">
+              <i class="fa-solid ${q.status === 'Issue' ? 'fa-triangle-exclamation' : 'fa-check'}"></i>
+            </div>
+            <div class="flex-1">
+              <div class="font-medium text-sm">${q.item}</div>
+              <div class="text-xs text-stone-500">${q.notes} · ${fmtDate(q.date)}</div>
+            </div>
+            <span class="status-badge ${q.status === 'Issue' ? 'status-issue' : 'status-active'}">${q.status}</span>
+            <button onclick="deleteEntry('quality', ${p.quality.length - 1 - i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        `).join('') || '<div class="text-center text-stone-400 py-8">No quality checks yet</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ============ MATERIALS ============
+function renderMaterials(container, p) {
+  container.innerHTML = `
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Materials Tracker</h3>
+        <button onclick="openEntryModal('materials')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Material</button>
+      </div>
+      <table class="w-full text-sm">
+        <thead><tr class="border-b border-stone-200 text-left text-xs text-stone-500">
+          <th class="py-2">Item</th><th>Qty Required</th><th>Delivered</th><th>Remaining</th><th>Supplier</th><th>Progress</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${p.materials.map((m, i) => {
+            const pct = m.qty ? Math.round(m.delivered/m.qty*100) : 0;
+            return `
+            <tr class="border-b border-stone-100">
+              <td class="py-3 font-medium">${m.item}</td>
+              <td>${m.qty} ${m.unit}</td>
+              <td>${m.delivered} ${m.unit}</td>
+              <td>${m.qty - m.delivered} ${m.unit}</td>
+              <td>${m.supplier}</td>
+              <td class="w-32"><div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div><div class="text-xs text-stone-500 mt-1">${pct}%</div></td>
+              <td class="text-right"><button onclick="deleteEntry('materials', ${i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button></td>
+            </tr>`;
+          }).join('') || '<tr><td colspan="7" class="py-8 text-center text-stone-400">No materials tracked</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ============ COST ============
+function renderCost(container, p) {
+  const totalBudget = p.costs.reduce((a, c) => a + c.budget, 0);
+  const totalSpent = p.costs.reduce((a, c) => a + c.spent, 0);
+  container.innerHTML = `
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs text-stone-500">Total Budget</div><div class="text-2xl font-bold mt-1">${fmt(totalBudget)}</div></div>
+      <div class="card p-4" style="border-left: 4px solid #16a34a"><div class="text-xs text-stone-500">Total Spent</div><div class="text-2xl font-bold mt-1">${fmt(totalSpent)}</div></div>
+      <div class="card p-4" style="border-left: 4px solid #64748b"><div class="text-xs text-stone-500">Remaining</div><div class="text-2xl font-bold mt-1">${fmt(totalBudget - totalSpent)}</div></div>
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div class="card p-5">
+        <h3 class="font-bold mb-4">Budget Breakdown</h3>
+        <div class="space-y-3">
+          ${p.costs.map(c => {
+            const pct = Math.round(c.spent/c.budget*100);
+            return `
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium">${c.category}</span>
+                  <span class="text-stone-500">${fmt(c.spent)} / ${fmt(c.budget)}</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width: ${pct}%"></div></div>
+                <div class="text-xs text-stone-500 mt-1">${pct}% used</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+      <div class="card p-5">
+        <h3 class="font-bold mb-4">Cost Distribution</h3>
+        <canvas id="costChart" height="250"></canvas>
+      </div>
+    </div>
+  `;
+  setTimeout(() => {
+    new Chart(document.getElementById('costChart'), {
+      type: 'doughnut',
+      data: {
+        labels: p.costs.map(c => c.category),
+        datasets: [{ data: p.costs.map(c => c.spent), backgroundColor: ['#1c1917', '#44403c', '#78716c', '#a8a29e', '#d6d3d1'] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+  }, 50);
+}
+
+// ============ PROGRESS ============
+function renderProgress(container, p) {
+  container.innerHTML = `
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Milestone Timeline</h3>
+        <button onclick="openEntryModal('milestone')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Milestone</button>
+      </div>
+      <div class="space-y-3">
+        ${p.milestones.map((m, i) => `
+          <div class="flex items-center gap-4 p-3 ${m.done ? 'bg-green-50' : 'bg-stone-50'} rounded-lg">
+            <div class="w-10 h-10 rounded-full ${m.done ? 'bg-green-600 text-white' : 'bg-stone-300 text-stone-600'} flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid ${m.done ? 'fa-check' : 'fa-clock'}"></i>
+            </div>
+            <div class="flex-1">
+              <div class="font-medium">${m.name}</div>
+              <div class="text-xs text-stone-500">${fmtDate(m.date)}</div>
+            </div>
+            <span class="status-badge ${m.done ? 'status-active' : 'status-pending'}">${m.done ? 'Completed' : 'Upcoming'}</span>
+            <button onclick="toggleMilestone(${i})" class="text-xs text-stone-500 hover:text-stone-900"><i class="fa-solid ${m.done ? 'fa-rotate-left' : 'fa-check'}"></i></button>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function toggleMilestone(idx) {
+  const p = getProject(currentProjectId);
+  p.milestones[idx].done = !p.milestones[idx].done;
+  renderTabContent();
+}
+
+// ============ SITE PHOTOS ============
+function renderSitePhotos(container, p) {
+  container.innerHTML = `
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Site Photo Gallery</h3>
+        <button onclick="openEntryModal('photo')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Photo</button>
+      </div>
+      <div class="grid grid-cols-3 gap-4">
+        ${p.photos.map((ph, i) => `
+          <div class="relative group">
+            <img src="${ph.url}" class="w-full site-thumb rounded-lg"/>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent rounded-lg opacity-0 group-hover:opacity-100 transition flex flex-col justify-end p-3">
+              <div class="text-white text-sm font-medium">${ph.caption}</div>
+              <div class="text-white/80 text-xs">${fmtDate(ph.date)}</div>
+            </div>
+            <button onclick="deleteEntry('photos', ${i})" class="absolute top-2 right-2 w-7 h-7 bg-red-600 text-white rounded-full opacity-0 group-hover:opacity-100 transition"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        `).join('') || '<div class="col-span-3 text-center text-stone-400 py-12">No photos yet</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ============ REPORTS ============
+function renderReports(container, p) {
+  container.innerHTML = `
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Project Reports</h3>
+        <button onclick="openEntryModal('report')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> New Report</button>
+      </div>
+      <div class="space-y-2">
+        ${p.reports.map((r, i) => `
+          <div class="flex items-center gap-3 p-3 bg-stone-50 rounded-lg">
+            <div class="w-10 h-10 rounded-lg bg-stone-900 text-white flex items-center justify-center"><i class="fa-solid fa-file-lines"></i></div>
+            <div class="flex-1">
+              <div class="font-medium text-sm">${r.title}</div>
+              <div class="text-xs text-stone-500">${r.type} · ${fmtDate(r.date)}</div>
+            </div>
+            <button class="btn-ghost px-3 py-1.5 rounded-lg text-xs"><i class="fa-solid fa-download mr-1"></i> Download</button>
+            <button onclick="deleteEntry('reports', ${i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        `).join('') || '<div class="text-center text-stone-400 py-8">No reports yet</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ============ MEETINGS ============
+function renderMeetings(container, p) {
+  container.innerHTML = `
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Meetings & Coordination</h3>
+        <button onclick="openEntryModal('meeting')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Schedule Meeting</button>
+      </div>
+      <div class="space-y-2">
+        ${p.meetings.map((m, i) => `
+          <div class="p-4 bg-stone-50 rounded-lg">
+            <div class="flex items-start justify-between">
+              <div class="flex gap-3">
+                <div class="w-12 h-12 rounded-lg bg-purple-100 text-purple-700 flex flex-col items-center justify-center flex-shrink-0">
+                  <div class="text-xs font-bold">${new Date(m.date).toLocaleDateString('en-US', { month: 'short' })}</div>
+                  <div class="text-lg font-bold leading-none">${new Date(m.date).getDate()}</div>
+                </div>
+                <div>
+                  <div class="font-medium">${m.title}</div>
+                  <div class="text-xs text-stone-500 mt-1"><i class="fa-solid fa-users mr-1"></i> ${m.attendees}</div>
+                  <div class="text-xs text-stone-600 mt-2">${m.notes}</div>
+                </div>
+              </div>
+              <button onclick="deleteEntry('meetings', ${i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
+            </div>
+          </div>
+        `).join('') || '<div class="text-center text-stone-400 py-8">No meetings scheduled</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ============ PURCHASES ============
+function renderPurchases(container, p) {
+  const totalCost = p.purchases.reduce((a, pu) => a + pu.cost, 0);
+  container.innerHTML = `
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs text-stone-500">Total Purchases</div><div class="text-2xl font-bold mt-1">${p.purchases.length}</div></div>
+      <div class="card p-4"><div class="text-xs text-stone-500">Total Cost</div><div class="text-2xl font-bold mt-1">${fmt(totalCost)}</div></div>
+      <div class="card p-4"><div class="text-xs text-stone-500">Pending</div><div class="text-2xl font-bold mt-1">${p.purchases.filter(pu => pu.status === 'Pending' || pu.status === 'Ordered').length}</div></div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Purchase Orders</h3>
+        <button onclick="openEntryModal('purchase')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> New Purchase</button>
+      </div>
+      <table class="w-full text-sm">
+        <thead><tr class="border-b border-stone-200 text-left text-xs text-stone-500">
+          <th class="py-2">Item</th><th>Qty</th><th>Cost</th><th>Vendor</th><th>Status</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${p.purchases.map((pu, i) => `
+            <tr class="border-b border-stone-100">
+              <td class="py-3 font-medium">${pu.item}</td>
+              <td>${pu.qty} ${pu.unit}</td>
+              <td>${fmt(pu.cost)}</td>
+              <td>${pu.vendor}</td>
+              <td><span class="status-badge ${pu.status === 'Delivered' ? 'status-active' : pu.status === 'Ordered' ? 'status-design' : 'status-pending'}">${pu.status}</span></td>
+              <td class="text-right"><button onclick="deleteEntry('purchases', ${i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button></td>
+            </tr>
+          `).join('') || '<tr><td colspan="6" class="py-8 text-center text-stone-400">No purchases yet</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ============ PERMITS ============
+function renderPermits(container, p) {
+  container.innerHTML = `
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Permits & Clearances</h3>
+        <button onclick="openEntryModal('permit')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Permit</button>
+      </div>
+      <div class="space-y-2">
+        ${p.permits.map((pm, i) => `
+          <div class="flex items-center gap-3 p-4 bg-stone-50 rounded-lg">
+            <div class="w-12 h-12 rounded-lg ${pm.status === 'Approved' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'} flex items-center justify-center flex-shrink-0">
+              <i class="fa-solid fa-stamp text-xl"></i>
+            </div>
+            <div class="flex-1">
+              <div class="font-medium">${pm.name}</div>
+              <div class="text-xs text-stone-500">Issued: ${pm.date} · Expires: ${pm.expiry}</div>
+            </div>
+            <span class="status-badge ${pm.status === 'Approved' ? 'status-active' : 'status-pending'}">${pm.status}</span>
+            <button onclick="deleteEntry('permits', ${i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        `).join('') || '<div class="text-center text-stone-400 py-8">No permits tracked</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ============ SAFETY ============
+function renderSafety(container, p) {
+  const incidents = p.safety.filter(s => s.type === 'Incident').length;
+  container.innerHTML = `
+    <div class="grid grid-cols-3 gap-4 mb-6">
+      <div class="card p-4"><div class="text-xs text-stone-500">Safety Logs</div><div class="text-2xl font-bold mt-1">${p.safety.length}</div></div>
+      <div class="card p-4" style="border-left: 4px solid #dc2626"><div class="text-xs text-stone-500">Incidents</div><div class="text-2xl font-bold mt-1 text-red-700">${incidents}</div></div>
+      <div class="card p-4" style="border-left: 4px solid #16a34a"><div class="text-xs text-stone-500">Days Since Last Incident</div><div class="text-2xl font-bold mt-1 text-green-700">${incidents ? '3' : ''}</div></div>
+    </div>
+    <div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Safety Log</h3>
+        <button onclick="openEntryModal('safety')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Entry</button>
+      </div>
+      <div class="space-y-2">
+        ${p.safety.map((s, i) => `
+          <div class="flex items-center gap-3 p-3 bg-stone-50 rounded-lg">
+            <div class="w-10 h-10 rounded-lg ${s.severity === 'OK' ? 'bg-green-100 text-green-700' : s.severity === 'Low' ? 'bg-amber-100 text-amber-700' : 'bg-red-100 text-red-700'} flex items-center justify-center">
+              <i class="fa-solid ${s.type === 'Incident' ? 'fa-triangle-exclamation' : 'fa-shield-halved'}"></i>
+            </div>
+            <div class="flex-1">
+              <div class="font-medium text-sm">${s.finding}</div>
+              <div class="text-xs text-stone-500">${s.type} · ${fmtDate(s.date)}</div>
+            </div>
+            <span class="status-badge ${s.severity === 'OK' ? 'status-active' : s.severity === 'Low' ? 'status-pending' : 'status-issue'}">${s.severity}</span>
+            <button onclick="deleteEntry('safety', ${i})" class="text-stone-400 hover:text-red-600"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        `).join('') || '<div class="text-center text-stone-400 py-8">No safety logs yet</div>'}
+      </div>
+    </div>
+  `;
+}
+
+// ============ MODALS & FORMS ============
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+function addProject(e) {
+  e.preventDefault();
+  const np = {
+    id: Date.now(),
+    name: document.getElementById('npName').value,
+    client: document.getElementById('npClient').value,
+    location: document.getElementById('npLocation').value,
+    budget: Number(document.getElementById('npBudget').value),
+    start: document.getElementById('npStart').value,
+    end: document.getElementById('npEnd').value,
+    phase: document.getElementById('npPhase').value,
+    progress: 0, image: IMAGES.blueprint,
+    manpower: [], quality: [], materials: [], costs: [], milestones: [],
+    photos: [], reports: [], meetings: [], purchases: [], permits: [], safety: []
+  };
+  projects.push(np);
+  closeModal('newProjectModal');
+  e.target.reset();
+  showView('projects');
+}
+
+const ENTRY_FORMS = {
+  manpower: {
+    title: 'Add Manpower Entry',
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'trade', label: 'Trade', type: 'select', options: ['Mason', 'Carpenter', 'Electrician', 'Plumber', 'Laborer', 'Foreman', 'Painter', 'Tile Setter'], required: true },
+      { name: 'count', label: 'Number of Workers', type: 'number', required: true },
+      { name: 'hours', label: 'Total Hours', type: 'number', required: true }
+    ]
+  },
+  quality: {
+    title: 'Add Quality Check',
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'item', label: 'Item Checked', type: 'text', required: true },
+      { name: 'status', label: 'Status', type: 'select', options: ['Pass', 'Issue'], required: true },
+      { name: 'notes', label: 'Notes', type: 'textarea', required: false }
+    ]
+  },
+  materials: {
+    title: 'Add Material',
+    fields: [
+      { name: 'item', label: 'Item Name', type: 'text', required: true },
+      { name: 'unit', label: 'Unit', type: 'text', required: true },
+      { name: 'qty', label: 'Qty Required', type: 'number', required: true },
+      { name: 'delivered', label: 'Qty Delivered', type: 'number', required: true },
+      { name: 'supplier', label: 'Supplier', type: 'text', required: true }
+    ]
+  },
+  milestone: {
+    title: 'Add Milestone',
+    fields: [
+      { name: 'name', label: 'Milestone Name', type: 'text', required: true },
+      { name: 'date', label: 'Target Date', type: 'date', required: true },
+      { name: 'done', label: 'Already Completed?', type: 'select', options: ['No', 'Yes'], required: true }
+    ]
+  },
+  photo: {
+    title: 'Add Site Photo',
+    fields: [
+      { name: 'url', label: 'Image URL', type: 'text', required: true },
+      { name: 'caption', label: 'Caption', type: 'text', required: true },
+      { name: 'date', label: 'Date', type: 'date', required: true }
+    ]
+  },
+  report: {
+    title: 'New Report',
+    fields: [
+      { name: 'title', label: 'Report Title', type: 'text', required: true },
+      { name: 'type', label: 'Type', type: 'select', options: ['Daily', 'Weekly', 'Monthly', 'Final'], required: true },
+      { name: 'date', label: 'Date', type: 'date', required: true }
+    ]
+  },
+  meeting: {
+    title: 'Schedule Meeting',
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'title', label: 'Meeting Title', type: 'text', required: true },
+      { name: 'attendees', label: 'Attendees', type: 'text', required: true },
+      { name: 'notes', label: 'Notes/Agenda', type: 'textarea', required: false }
+    ]
+  },
+  purchase: {
+    title: 'New Purchase',
+    fields: [
+      { name: 'item', label: 'Item', type: 'text', required: true },
+      { name: 'qty', label: 'Quantity', type: 'number', required: true },
+      { name: 'unit', label: 'Unit', type: 'text', required: true },
+      { name: 'cost', label: 'Cost', type: 'number', required: true },
+      { name: 'vendor', label: 'Vendor', type: 'text', required: true },
+      { name: 'status', label: 'Status', type: 'select', options: ['Pending', 'Ordered', 'Delivered'], required: true }
+    ]
+  },
+  permit: {
+    title: 'Add Permit',
+    fields: [
+      { name: 'name', label: 'Permit Name', type: 'text', required: true },
+      { name: 'status', label: 'Status', type: 'select', options: ['Pending', 'Approved'], required: true },
+      { name: 'date', label: 'Issue Date', type: 'text', required: true },
+      { name: 'expiry', label: 'Expiry Date', type: 'text', required: true }
+    ]
+  },
+  safety: {
+    title: 'Safety Log Entry',
+    fields: [
+      { name: 'date', label: 'Date', type: 'date', required: true },
+      { name: 'type', label: 'Type', type: 'select', options: ['Inspection', 'Incident', 'Training', 'Drill'], required: true },
+      { name: 'finding', label: 'Finding/Description', type: 'text', required: true },
+      { name: 'severity', label: 'Severity', type: 'select', options: ['OK', 'Low', 'Medium', 'High'], required: true }
+    ]
+  }
+};
+
+function openEntryModal(type) {
+  entryContext = type;
+  const form = ENTRY_FORMS[type];
+  document.getElementById('entryModalTitle').textContent = form.title;
+  const formEl = document.getElementById('entryForm');
+  formEl.innerHTML = form.fields.map(f => {
+    if (f.type === 'select') {
+      return `<div><label class="text-xs font-semibold text-stone-600">${f.label}</label>
+        <select name="${f.name}" ${f.required ? 'required' : ''} class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm">
+          ${f.options.map(o => `<option>${o}</option>`).join('')}
+        </select></div>`;
+    }
+    if (f.type === 'textarea') {
+      return `<div><label class="text-xs font-semibold text-stone-600">${f.label}</label>
+        <textarea name="${f.name}" ${f.required ? 'required' : ''} rows="3" class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"></textarea></div>`;
+    }
+    return `<div><label class="text-xs font-semibold text-stone-600">${f.label}</label>
+      <input type="${f.type}" name="${f.name}" ${f.required ? 'required' : ''} class="w-full mt-1 px-3 py-2 border border-stone-200 rounded-lg text-sm"/></div>`;
+  }).join('') + `<div class="flex gap-2 pt-2">
+    <button type="button" onclick="closeModal('entryModal')" class="btn-ghost flex-1 py-2 rounded-lg text-sm font-medium">Cancel</button>
+    <button type="submit" class="btn-primary flex-1 py-2 rounded-lg text-sm font-medium">Save</button>
+  </div>`;
+  openModal('entryModal');
+}
+
+function submitEntry(e) {
+  e.preventDefault();
+  const p = getProject(currentProjectId);
+  const formData = new FormData(e.target);
+  const data = Object.fromEntries(formData);
+
+  const map = {
+    manpower: () => { p.manpower.push({ date: data.date, trade: data.trade, count: Number(data.count), hours: Number(data.hours) }); },
+    quality: () => { p.quality.push({ date: data.date, item: data.item, status: data.status, notes: data.notes || '' }); },
+    materials: () => { p.materials.push({ item: data.item, unit: data.unit, qty: Number(data.qty), delivered: Number(data.delivered), supplier: data.supplier }); },
+    milestone: () => { p.milestones.push({ name: data.name, date: data.date, done: data.done === 'Yes' }); p.milestones.sort((a, b) => a.date.localeCompare(b.date)); },
+    photo: () => { p.photos.push({ url: data.url, caption: data.caption, date: data.date }); },
+    report: () => { p.reports.push({ title: data.title, type: data.type, date: data.date }); },
+    meeting: () => { p.meetings.push({ date: data.date, title: data.title, attendees: data.attendees, notes: data.notes || '' }); p.meetings.sort((a, b) => b.date.localeCompare(a.date)); },
+    purchase: () => { p.purchases.push({ item: data.item, qty: Number(data.qty), unit: data.unit, cost: Number(data.cost), vendor: data.vendor, status: data.status }); },
+    permit: () => { p.permits.push({ name: data.name, status: data.status, date: data.date, expiry: data.expiry }); },
+    safety: () => { p.safety.push({ date: data.date, type: data.type, finding: data.finding, severity: data.severity }); }
+  };
+  map[entryContext]();
+  closeModal('entryModal');
+  renderTabContent();
+}
+
+function deleteEntry(type, idx) {
+  if (!confirm('Delete this entry?')) return;
+  const p = getProject(currentProjectId);
+  p[type].splice(idx, 1);
+  renderTabContent();
+}
+
+function handleSearch(q) {
+  // Simple filter for dashboard
+  if (currentView === 'dashboard' || currentView === 'projects') {
+    renderView();
+  }
+}
+
+// ============ INIT ============
+showView('dashboard');
+</script>
+</body>
+</html>
+

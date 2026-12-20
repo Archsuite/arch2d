@@ -1,0 +1,10 @@
+const fs = require('fs');
+const rules = `
+# CAD Export & DXF Serialization Rules
+1. **Dual Export Engines**: The application uses two completely separate output engines: \`Export PDF\` (Native jsPDF vector exporter) and \`Print\` (SVG document exporter). If you are fixing bugs related to Dimension math (like text orientation, extension line gaps, or text offsets), you MUST synchronize the math in BOTH functions in \`CADApplication.js\`. Do not fix one without fixing the other.
+2. **Viewport Bounding Box Centers**: When serializing \`VIEWPORT\` entities, their center coordinates (\`cx\`, \`cy\`) MUST be calculated using the midpoint \`(e.p1.x + e.p2.x) / 2\`. Do not calculate the center by adding positive width to \`e.p1\`, because \`e.p1\` is not guaranteed to be the minimum corner (e.g., if the user drew the viewport right-to-left).
+3. **Multiple Layout Serialization**: DXF supports multiple Paper Space layouts. When writing or parsing DXF \`space\` properties, do not just read/write group code \`67\` (Paper Space flag) and hardcode \`layout1\`. You MUST read and write group code \`410\` (Layout Tab Name) to ensure entities stay in their correct layouts (e.g. \`layout2\`, \`layout3\`).
+4. **jsPDF Vertical Baseline Bug**: \`jsPDF\` renders text rotated at a 90-degree angle closer to its mathematical baseline than horizontal text. When calculating the perpendicular gap between dimension text and its dimension line, apply a dynamic scalar (e.g., \`gapScalar = 0.7 + Math.abs(Math.sin(angCanvas)) * 0.15\`) so the visual gap remains consistent across all rotations.
+5. **Perfectly Vertical Text Orientation**: In \`CADApplication.js\`, strictly use \`if(angCanvas > Math.PI/2 || angCanvas < -Math.PI/2) angCanvas += Math.PI;\` for text rotation. DO NOT use \`Math.abs\` or \`<=\` operators to artificially force perfectly vertical text (Math.PI/2) to flip upside down. This will break parity with the Canvas rendering engine which allows text drawn top-to-bottom to run downwards.
+`;
+fs.appendFileSync('.agents/AGENTS.md', rules);

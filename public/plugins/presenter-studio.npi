@@ -1,0 +1,39 @@
+{
+  "id": "presenter-studio",
+  "name": "Presenter & Portfolio Studio",
+  "version": "1.0.0",
+  "author": "Narra CAD Core Team",
+  "category": "presenter",
+  "description": "Presentation cards, pill badges, hexagons, vector drop shadows, media asset tray & portfolio board alignment.",
+  "primaryCmd": "PRESENTER",
+  "ribbonTab": "Presenter",
+  "railCat": "presenter",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"2\"/><circle cx=\"8.5\" cy=\"8.5\" r=\"1.5\"/><polyline points=\"21 15 16 10 5 21\"/></svg>",
+  "commands": [
+    {
+      "name": "PRESENTER",
+      "description": "Switch to Presenter & Portfolio Ribbon Studio"
+    },
+    {
+      "name": "MEDIATRAY",
+      "description": "Open Left Rail Media & High-Res Image Asset Tray"
+    },
+    {
+      "name": "UPLOADMEDIA",
+      "description": "Insert image or vector presentation card onto sheet"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Presenter Suite",
+      "cmdName": "PRESENTER",
+      "tooltip": "Presenter Ribbon Suite"
+    },
+    {
+      "name": "Media Tray",
+      "cmdName": "MEDIATRAY",
+      "tooltip": "Open Media Tray"
+    }
+  ],
+  "code": "Plinth.log('Presenter & Portfolio Studio initialized. Board layout tools active.');"
+}

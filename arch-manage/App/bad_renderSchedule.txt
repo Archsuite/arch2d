@@ -1,0 +1,162 @@
+function renderSchedule(container, p) {
+  container.innerHTML = String.fromCharCode(96) + '\n' +
+    '<div class="card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-bold">Project Schedule (Gantt) & Native S-Curve</h3>
+        <div class="flex gap-2">
+          <div class="bg-stone-100 p-1 rounded-lg flex text-xs font-medium">
+            <button onclick="changeGanttView('Day')" class="px-3 py-1.5 rounded-md hover:bg-white hover:shadow-sm transition">Day</button>
+            <button onclick="changeGanttView('Week')" class="px-3 py-1.5 rounded-md hover:bg-white hover:shadow-sm transition">Week</button>
+            <button onclick="changeGanttView('Month')" class="px-3 py-1.5 rounded-md hover:bg-white hover:shadow-sm transition bg-white shadow-sm">Month</button>
+          </div>
+          <button onclick="openEntryModal('task')" class="btn-primary px-3 py-1.5 rounded-lg text-sm"><i class="fa-solid fa-plus mr-1"></i> Add Task</button>
+        </div>
+      </div>
+      <div class="overflow-x-auto" id="ganttWrapper">
+        <svg id="gantt"></svg>
+      </div>
+      <div class="mt-4 flex gap-4 text-xs font-semibold justify-center">
+        <div class="flex items-center gap-1"><div class="w-4 h-1 border-t-2 border-dashed border-stone-400"></div> Planned Progress</div>
+        <div class="flex items-center gap-1"><div class="w-4 h-1 bg-green-600"></div> Actual Progress</div>
+      </div>
+    </div>
+  ;
+  setTimeout(() => {
+    if (!p.tasks || p.tasks.length === 0) return;
+    ganttInstance = new Gantt('#gantt', p.tasks, {
+      on_date_change: (task, start, end) => {
+        const t = p.tasks.find(x => x.id === task.id);
+        if (t) {
+          t.start = start.toISOString().split('T')[0];
+          t.end = end.toISOString().split('T')[0];
+          renderOverview(document.createElement('div'), p); 
+        }
+      },
+      on_progress_change: (task, progress) => {
+        const t = p.tasks.find(x => x.id === task.id);
+        if (t) t.progress = progress;
+      },
+      view_mode: 'Month',
+      bar_height: 30,
+      padding: 18
+    });
+    
+    // Draw Native SVG S-Curve over Frappe Gantt
+    setTimeout(() => {
+      const svg = document.getElementById('gantt');
+      if (!svg) return;
+      const oldLayer = svg.querySelector('.s-curve-layer');
+      if (oldLayer) oldLayer.remove();
+      
+      const bars = Array.from(svg.querySelectorAll('.bar-wrapper'));
+      if (bars.length === 0) return;
+      
+      const nodes = bars.map((bar, index) => {
+        const rect = bar.querySelector('.bar');
+        const x = parseFloat(rect.getAttribute('x')) + parseFloat(rect.getAttribute('width'));
+        return { x, index };
+      });
+      nodes.sort((a, b) => a.x - b.x);
+      
+      const svgHeight = parseFloat(svg.getAttribute('height')) || svg.getBoundingClientRect().height;
+      const bottomPadding = 40; 
+      const topPadding = 60; 
+      const graphHeight = svgHeight - topPadding - bottomPadding;
+      
+      const plannedPoints = nodes.map((node, i) => {
+        const progress = (i + 1) / nodes.length;
+        const y = svgHeight - bottomPadding - (progress * graphHeight);
+        return { x: node.x, y };
+      });
+      const startX = parseFloat(bars[0].querySelector('.bar').getAttribute('x')) - 50;
+      const startY = svgHeight - bottomPadding;
+      plannedPoints.unshift({ x: Math.max(0, startX), y: startY });
+      
+      const actualPoints = [{ x: Math.max(0, startX), y: startY }];
+      let currentActual = 0;
+      for (let i = 0; i < nodes.length; i++) {
+        if (currentActual >= p.progress) break;
+        currentActual = Math.min(p.progress, ((i + 1) / nodes.length) * 100);
+        actualPoints.push({
+          x: nodes[i].x,
+          y: svgHeight - bottomPadding - ((currentActual / 100) * graphHeight)
+        });
+      }
+      if (actualPoints.length > 1) {
+         actualPoints[actualPoints.length - 1].y = svgHeight - bottomPadding - ((p.progress / 100) * graphHeight);
+      }
+
+      const plannedPathD = 'M ' + plannedPoints.map(pt => pt.x + ',' + pt.y).join(' L ');
+      const actualPathD = 'M ' + actualPoints.map(pt => pt.x + ',' + pt.y).join(' L ');
+      
+      const sCurveLayer = document.createElementNS("http://www.w3.org/2000/svg", "g");
+      sCurveLayer.setAttribute('class', 's-curve-layer');
+      
+      const plannedPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      plannedPath.setAttribute('d', plannedPathD);
+      plannedPath.setAttribute('stroke', '#a8a29e');
+      plannedPath.setAttribute('stroke-width', '3');
+      plannedPath.setAttribute('stroke-dasharray', '8,8');
+      plannedPath.setAttribute('fill', 'none');
+      
+      const actualPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      actualPath.setAttribute('d', actualPathD);
+      actualPath.setAttribute('stroke', '#16a34a');
+      actualPath.setAttribute('stroke-width', '4');
+      actualPath.setAttribute('fill', 'none');
+      
+      sCurveLayer.appendChild(plannedPath);
+      sCurveLayer.appendChild(actualPath);
+      
+      plannedPoints.forEach(pt => {
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', '4');
+        circle.setAttribute('fill', '#a8a29e');
+        sCurveLayer.appendChild(circle);
+      });
+      actualPoints.forEach(pt => {
+        const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circle.setAttribute('cx', pt.x);
+        circle.setAttribute('cy', pt.y);
+        circle.setAttribute('r', '6');
+        circle.setAttribute('fill', '#16a34a');
+        sCurveLayer.appendChild(circle);
+      });
+      
+      svg.appendChild(sCurveLayer);
+    }, 200);
+
+  }, 100);
+  
+  setTimeout(() => {
+    const wrapper = document.getElementById('ganttWrapper');
+    if(wrapper) {
+      let isDown = false; let startX; let scrollLeft;
+      wrapper.addEventListener('mousedown', (e) => { 
+        if(e.button === 1 || e.button === 0) { 
+          isDown = true; startX = e.pageX - wrapper.offsetLeft; scrollLeft = wrapper.scrollLeft;
+          wrapper.style.cursor = 'grabbing';
+        }
+      });
+      wrapper.addEventListener('mouseleave', () => { isDown = false; wrapper.style.cursor = 'default'; });
+      wrapper.addEventListener('mouseup', () => { isDown = false; wrapper.style.cursor = 'default'; });
+      wrapper.addEventListener('mousemove', (e) => {
+        if(!isDown) return; e.preventDefault();
+        const x = e.pageX - wrapper.offsetLeft;
+        wrapper.scrollLeft = scrollLeft - (x - startX);
+      });
+      wrapper.addEventListener('wheel', (e) => {
+        if(e.ctrlKey) {
+          e.preventDefault();
+          const modes = ['Day', 'Week', 'Month'];
+          let currentIdx = modes.indexOf(ganttInstance.options.view_mode || 'Week');
+          if (e.deltaY < 0 && currentIdx > 0) changeGanttView(modes[currentIdx - 1]);
+          else if (e.deltaY > 0 && currentIdx < 2) changeGanttView(modes[currentIdx + 1]);
+        }
+      }, { passive: false });
+    }
+  }, 150);
+}
+

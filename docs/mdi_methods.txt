@@ -1,0 +1,141 @@
+  // --- MDI (Multi-Document Interface) ---
+  captureDocumentState() {
+    return {
+      fileName: this.fileName,
+      currentFilePath: this.currentFilePath,
+      isDirty: this.isDirty,
+      entities: this.entities,
+      layers: this.layers,
+      currentLayer: this.currentLayer,
+      blocks: this.blocks,
+      layouts: this.layouts,
+      currentLayout: this.currentLayout,
+      undoStack: [...this.undoManager.undoStack],
+      redoStack: [...this.undoManager.redoStack],
+      transform: { x: this.transform.x, y: this.transform.y, scale: this.transform.scale }
+    };
+  }
+
+  loadDocumentState(state) {
+    this.fileName = state.fileName;
+    this.currentFilePath = state.currentFilePath;
+    this.isDirty = state.isDirty;
+    this.entities = state.entities;
+    this.layers = state.layers;
+    this.currentLayer = state.currentLayer;
+    this.blocks = state.blocks;
+    this.layouts = state.layouts;
+    this.currentLayout = state.currentLayout;
+    this.undoManager.undoStack = state.undoStack || [];
+    this.undoManager.redoStack = state.redoStack || [];
+    this.transform.x = state.transform.x;
+    this.transform.y = state.transform.y;
+    this.transform.scale = state.transform.scale;
+    this.uiManager.updateEntityCount();
+    this.uiManager.updateLayerUI();
+    this.uiManager.updateLayoutTabsUI();
+    this.updateTitle();
+    this.needsFullRender = true;
+  }
+
+  switchDocument(index) {
+    if (this.activeDocId === index) return;
+    if (this.documents[this.activeDocId] !== undefined) {
+      this.documents[this.activeDocId] = this.captureDocumentState();
+    }
+    this.activeDocId = index;
+    if (this.documents[index]) {
+      this.loadDocumentState(this.documents[index]);
+    }
+    const tabs = document.querySelectorAll('.file-tab');
+    tabs.forEach((t, i) => {
+      if (i === index) t.classList.add('active');
+      else t.classList.remove('active');
+    });
+  }
+
+  newDocument() {
+    if (this.activeDocId !== null && this.documents[this.activeDocId] !== undefined) {
+      this.documents[this.activeDocId] = this.captureDocumentState();
+    }
+    const newDoc = {
+      fileName: 'Untitled',
+      currentFilePath: null,
+      isDirty: false,
+      entities: [],
+      layers: new Map([['0', { name: '0', color: '#ffffff', visible: true, locked: false }]]),
+      currentLayer: '0',
+      blocks: new Map(),
+      layouts: { 'layout1': { id: 'layout1', name: 'Layout 1', paper: { w: 297, h: 210 }, preset: 'A4', orientation: 'landscape', scale: '1:10' } },
+      currentLayout: 'model',
+      undoStack: [],
+      redoStack: [],
+      transform: { x: 0, y: 0, scale: 1.0 }
+    };
+    this.documents.push(newDoc);
+    const newIdx = this.documents.length - 1;
+    
+    const tabContainer = document.getElementById('fileTabsBar');
+    if (tabContainer) {
+      const addBtn = document.querySelector('.file-tab-add');
+      const newTab = document.createElement('div');
+      newTab.className = 'file-tab';
+      newTab.onclick = () => this.switchDocument(newIdx);
+      newTab.id = 'tab-' + newIdx;
+      newTab.innerHTML = \`<span style="overflow:hidden; text-overflow:ellipsis;">Untitled</span><div class="file-tab-close" onclick="app.closeDocument(\${newIdx}, event)">✕</div>\`;
+      tabContainer.insertBefore(newTab, addBtn);
+    }
+    this.switchDocument(newIdx);
+  }
+
+  closeDocument(index, event) {
+    if (event) event.stopPropagation();
+    if (this.documents.length <= 1) {
+       this.documents = [];
+       this.activeDocId = null;
+       this.newDocument();
+       return;
+    }
+    this.documents.splice(index, 1);
+    
+    const tabContainer = document.getElementById('fileTabsBar');
+    if (tabContainer) {
+      const tabs = tabContainer.querySelectorAll('.file-tab');
+      tabs[index].remove();
+      const remaining = tabContainer.querySelectorAll('.file-tab');
+      remaining.forEach((t, i) => {
+        t.id = 'tab-' + i;
+        t.onclick = () => this.switchDocument(i);
+        const closeBtn = t.querySelector('.file-tab-close');
+        if(closeBtn) closeBtn.onclick = (e) => this.closeDocument(i, e);
+      });
+    }
+    
+    if (this.activeDocId === index) {
+      this.activeDocId = Math.max(0, index - 1);
+      this.loadDocumentState(this.documents[this.activeDocId]);
+      const remaining = document.querySelectorAll('.file-tab');
+      if (remaining[this.activeDocId]) remaining[this.activeDocId].classList.add('active');
+    } else if (this.activeDocId > index) {
+      this.activeDocId--;
+    }
+  }
+
+  updateTitle() {
+    const fn = this.fileName ? this.fileName : 'Untitled';
+    const text = \` - \${fn}\${this.isDirty ? '*' : ''}\`;
+    if (this._lastTitle === text) return;
+    this._lastTitle = text;
+    document.title = \`Plinth CAD\${text}\`;
+    const tbText = document.getElementById('titlebar-filename');
+    if (tbText) tbText.innerText = text;
+    
+    const activeTab = document.querySelector('.file-tab.active span');
+    if (activeTab) activeTab.innerText = \`\${fn}\${this.isDirty ? '*' : ''}\`;
+  }
+
+  toggleIsoMode() {
+    this.isoMode = !this.isoMode;
+    this.cmdLog(this.isoMode ? 'Iso Grid ON' : 'Iso Grid OFF');
+    this.needsFullRender = true;
+  }

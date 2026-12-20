@@ -1,0 +1,36 @@
+{
+  "id": "sketchup",
+  "name": "Trimble SketchUp Bridge & Blueprint Suite",
+  "version": "1.0.0",
+  "author": "Plinth Core Team",
+  "category": "interop",
+  "description": "1-Click Multi-Sheet Construction Drawing Set (.narrabook / .zynebook) generator, 3D solid wall extrusion (.narra3d), and 2D vector elevations.",
+  "primaryCmd": "SKETCHUP",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg>",
+  "commands": [
+    {
+      "name": "SKETCHUP",
+      "description": "Open SketchUp Bridge & Blueprint Suite"
+    },
+    {
+      "name": "NARRABOOK",
+      "description": "Import Blueprint Drawing Set"
+    },
+    {
+      "name": "ZYNEBOOK",
+      "description": "Import Blueprint Drawing Set"
+    },
+    {
+      "name": "SKETCHUP_EXPORT",
+      "description": "Export Floorplan to 3D Extrusion"
+    }
+  ],
+  "tools": [
+    {
+      "name": "SketchUp Bridge",
+      "cmdName": "SKETCHUP",
+      "tooltip": "SketchUp 3D Bridge & Blueprint Suite"
+    }
+  ],
+  "code": "Plinth.addToolButton(\n  '<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z\"/><polyline points=\"3.27 6.96 12 12.01 20.73 6.96\"/><line x1=\"12\" y1=\"22.08\" x2=\"12\" y2=\"12\"/></svg>',\n  'SketchUp Bridge',\n  'SKETCHUP'\n);\nPlinth.registerCommand('SKETCHUP', function() { window.app && window.app.openSketchupBridgeModal ? window.app.openSketchupBridgeModal('import') : null; });\nPlinth.registerCommand('NARRABOOK', function() { window.app && window.app.openSketchupBridgeModal ? window.app.openSketchupBridgeModal('import') : null; });\nPlinth.registerCommand('ZYNEBOOK', function() { window.app && window.app.openSketchupBridgeModal ? window.app.openSketchupBridgeModal('import') : null; });\nPlinth.registerCommand('SKETCHUP_EXPORT', function() { window.app && window.app.openSketchupBridgeModal ? window.app.openSketchupBridgeModal('export') : null; });\nPlinth.log('Trimble SketchUp Bridge & Blueprint Suite loaded.');"
+}

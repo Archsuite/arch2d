@@ -1,0 +1,662 @@
+/* ==========================================================================
+   Charcoal Dark UI Theme for Narra CAD / ArchitectCAD
+   Style: Professional Architectural Charcoal Dark UI palette
+   Scope: [data-theme="charcoal-dark"], [data-theme="charcoal-dark"], [data-theme="autocad-dark"]
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) {
+  /* --- AutoCAD 2021 Dark Palette (Exact Values) --- */
+  --bg-dark: #2B2B2B;               /* Main drawing workspace canvas background */
+  --bg-panel: #252526;              /* Left Library & Right Properties panel background */
+  --bg-modal: #252526;              /* Dialog & popup windows background */
+  --bg-header: #2D2D30;             /* Top ribbon, toolbars, menubar & headers */
+  --bg-input: #2B2B2B;              /* Inputs, textareas & dropdown background */
+  --bg-hover: #3C3C40;              /* Hover state fill */
+  --bg-active: #3C3C40;             /* Active/selected/focus charcoal */
+  --bg-surface: #252526;            /* Dropdowns, menus, and flyouts */
+  --bg-surface-elevated: #2D2D30;   /* Elevated card surface */
+
+  --accent: #52525B;                /* Architectural charcoal accent */
+  --accent-hover: #71717A;          /* Slightly lighter charcoal for accent hover */
+  
+  --text-primary: #E0E0E0;          /* Primary text */
+  --text-secondary: #9D9D9D;        /* Secondary/muted labels */
+  --text-dim: #9D9D9D;              /* Dim text */
+
+  --border: #3F3F46;                /* Primary borders & component dividers */
+  --border-highlight: #383838;      /* Subtle dividers within panels */
+  
+  --shadow-sm: none;                /* Zero Shadow Rule compliance */
+  --shadow-lg: none;
+  --radius-sm: 2px;                 /* 2px border radius only — no large rounded corners */
+  --radius-md: 2px;
+  --radius-lg: 2px;
+
+  /* Typography */
+  --font-sans: "Segoe UI", Roboto, Inter, sans-serif;
+  --font-size-2xs: 10px;
+  --font-size-xs: 11px;             /* Small labels/values */
+  --font-size-sm: 12px;             /* Body text */
+  --font-size-md: 13px;             /* Section headers */
+}
+
+/* ==========================================================================
+   1. GLOBAL TYPOGRAPHY & SCROLLBARS
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) body {
+  background-image: none !important;
+  background-color: #2B2B2B !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) body,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) button,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) select,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) textarea {
+  font-family: "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 12px;
+  color: #E0E0E0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) ::-webkit-scrollbar-thumb {
+  background: #3F3F46;
+  border-radius: 2px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) ::-webkit-scrollbar-thumb:hover {
+  background: #52525B;
+}
+
+/* ==========================================================================
+   2. TOP NAVIGATION BAR, MENUBAR & TABS
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #ribbonContainer,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .top-ribbon-header,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .titlebar,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menubar,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-tabs {
+  background: #2D2D30 !important;
+  border-color: #3F3F46 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-tabs {
+  background: #2D2D30 !important;
+  border-top: 1px solid #3F3F46 !important;
+  border-bottom: 1px solid #3F3F46 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .file-tab {
+  background: #252526 !important;
+  color: #9D9D9D !important;
+  border: 1px solid #3F3F46 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .file-tab:hover {
+  background: #3C3C40 !important;
+  color: #E0E0E0 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .file-tab.active {
+  background: #3C3C40 !important;
+  color: #FFFFFF !important;
+  border-color: #52525B !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menubar {
+  background: #2D2D30;
+  border-color: #3F3F46;
+}
+
+/* Navigation Tabs (Home, Architecture, Structural, MEP, Site, Presenter, etc.) */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-tab {
+  background: transparent;
+  color: #9D9D9D;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 4px 10px;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-tab:hover {
+  background: #3C3C40;
+  color: #E0E0E0;
+  border-bottom-color: transparent;
+  border-radius: 0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-tab.active {
+  background: #2B2B2B;
+  color: #FFFFFF;
+  border-bottom: 2px solid #E0E0E0;
+  font-weight: 600;
+  border-radius: 0;
+}
+
+/* Top dropdown menu triggers (Plugins, Help) */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menu-item {
+  background: transparent;
+  color: #9D9D9D;
+  font-size: 12px;
+  border-radius: 0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menu-item:hover {
+  background: #3C3C40;
+  color: #E0E0E0;
+}
+
+/* ==========================================================================
+   3. TOP TOOLBAR & RIBBON BUTTONS
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-bar {
+  background: #2D2D30;
+  border-color: #3F3F46;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-panel {
+  border-right: 1px solid #383838;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-panel-title {
+  color: #9D9D9D;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Large and small ribbon tools */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-large,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-small,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-btn,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: #E0E0E0;
+  box-shadow: none;
+  transition: background 0.1s ease, color 0.1s ease;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-large:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-small:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-btn:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn:hover {
+  background: #3C3C40;
+  border-color: transparent;
+  color: #E0E0E0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-large.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-small.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-btn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-panel-draw .ribbon-btn-draw-primary.active {
+  background: #3C3C40 !important;
+  border-color: #52525B !important;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-large.active svg,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn-small.active svg,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-btn.active svg,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-btn.active svg {
+  stroke: #FFFFFF;
+}
+
+/* ==========================================================================
+   4. LEFT DOCK & LIBRARY PANEL
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #leftDock,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #leftDockRail,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #leftDockBody,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .panel-left {
+  background: #252526 !important;
+  border-color: #3F3F46 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #leftDockRail {
+  border-right: 1px solid #3F3F46 !important;
+}
+
+/* Left vertical rail icons/tabs */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-rail-btn {
+  background: transparent;
+  color: #9D9D9D;
+  border-radius: 2px;
+  border: none;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-rail-btn:hover {
+  background: #3C3C40;
+  color: #E0E0E0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-rail-btn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-rail-btn.vertical-tab.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .vertical-tab.active {
+  background: #3C3C40 !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #leftDockRail .dock-rail-btn.vertical-tab.active {
+  border-left: 2px solid #E0E0E0 !important;
+  border-right: none !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .right-tabs-rail .vertical-tab.active {
+  border-right: 2px solid #E0E0E0 !important;
+  border-left: none !important;
+}
+
+/* Section headers across left dock panels */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-section-title,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .panel-section-title,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .category-header {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: #9D9D9D;
+  border-bottom: 1px solid #383838;
+  padding-bottom: 3px;
+  margin-top: 8px;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-section-title:first-child {
+  margin-top: 2px;
+}
+
+/* Soft blue item count badges (no bright purple) */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .count-badge,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .chip-badge,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .library-badge,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .folder-badge,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .home-space-avatar.mini.studio {
+  background: rgba(82, 82, 91, 0.25) !important;
+  color: #E0E0E0 !important;
+  border: 1px solid rgba(82, 82, 91, 0.4) !important;
+  border-radius: 2px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Asset & block cards */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .library-card,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .library-item,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-item,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .block-thumb {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: #E0E0E0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .library-card:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .library-item:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-item:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .block-thumb:hover {
+  background: #3C3C40;
+  border-color: #3F3F46;
+}
+
+/* ==========================================================================
+   5. RIGHT PROPERTIES PANEL & INSPECTOR
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #rightDock,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #panelRight,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #propertiesPanel,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #propsContent {
+  background: #252526 !important;
+  border-color: #3F3F46 !important;
+}
+
+/* Right panel border */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #rightDock,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .panel-right {
+  border-left: 1px solid #3F3F46 !important;
+}
+
+/* Section headers (Active Drafting Defaults, Drawing Status, Geometry, etc.) */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .prop-category-header {
+  font-size: 11px;
+  font-weight: 600;
+  color: #E0E0E0;
+  border-bottom: 1px solid #383838;
+  padding: 4px 0 3px 0;
+  margin-top: 8px;
+  margin-bottom: 5px;
+  line-height: 1.3;
+}
+
+/* Label-Value rows */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .prop-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+  min-height: 26px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .prop-label {
+  font-size: 11.5px;
+  color: #9D9D9D;
+  font-weight: 500;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .prop-val {
+  font-size: 11.5px;
+  color: #E0E0E0;
+}
+
+/* Inputs & dropdowns in Properties Inspector, Quick Properties & Modals */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .prop-input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) select.prop-input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) input[type="text"].prop-input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) input[type="number"].prop-input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal select {
+  background: #2B2B2B;
+  border: 1px solid #3F3F46;
+  border-radius: 2px;
+  color: #E0E0E0;
+  font-size: 11.5px;
+  height: 26px;
+  min-height: 26px;
+  line-height: 20px;
+  padding: 2px 7px;
+  box-sizing: border-box;
+  outline: none;
+  box-shadow: none;
+  transition: border-color 0.12s ease;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) select.prop-input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal select {
+  padding: 2px 22px 2px 7px !important;
+  line-height: normal !important;
+  height: 26px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) select option,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) select optgroup {
+  background: #252526;
+  color: #E0E0E0;
+  padding: 4px 8px;
+  font-size: 11.5px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-pane .prop-row {
+  min-height: 28px;
+  gap: 10px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-pane .prop-label {
+  min-width: 135px;
+  max-width: 160px;
+  width: 135px;
+  font-size: 12px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-pane .prop-input,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-pane select.prop-input {
+  height: 28px !important;
+  min-height: 28px !important;
+  font-size: 12px;
+  padding: 3px 8px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-pane select.prop-input {
+  padding-right: 22px !important;
+  line-height: normal !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .prop-input:focus,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) select.prop-input:focus,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) input[type="text"].prop-input:focus,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) input[type="number"].prop-input:focus,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal input:focus,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal select:focus {
+  border-color: #52525B !important;
+  outline: 1px solid #52525B;
+}
+
+/* ==========================================================================
+   6. MAIN DRAWING CANVAS & OVERLAYS
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #canvasContainer,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .canvas-area {
+  background-color: #2B2B2B;
+}
+
+/* On-canvas coordinate badge & HUD */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .coordinate-display,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #coordsDisplay,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #crosshairCoords {
+  background: rgba(37, 37, 38, 0.9);
+  border: 1px solid #3F3F46;
+  color: #9D9D9D;
+  font-size: 11px;
+  border-radius: 2px;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   7. BOTTOM STATUS BAR & COMMAND LINE DOCK
+   ========================================================================== */
+
+/* Command Line */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #cmdline,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .cmdline {
+  background: #252526 !important;
+  border-top: 1px solid #3F3F46 !important;
+  color: #E0E0E0 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .cmdline-output {
+  color: #9D9D9D;
+  font-size: 11px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .cmdline-prompt {
+  color: #E0E0E0;
+  font-weight: 600;
+  font-size: 11px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .cmdline-input {
+  background: #2B2B2B;
+  border: 1px solid #3F3F46;
+  border-radius: 2px;
+  color: #E0E0E0;
+  font-size: 11px;
+  box-shadow: none;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .cmdline-input:focus {
+  border-color: #52525B !important;
+  outline: 1px solid #52525B;
+}
+
+/* Bottom Status Dock (#minimalBottomDock) */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #minimalBottomDock,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .statusbar {
+  background: #252526 !important;
+  border-top: 1px solid #3F3F46 !important;
+  color: #9D9D9D !important;
+  font-size: 11px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .statusbar-btn {
+  background: transparent;
+  color: #9D9D9D !important;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  transition: all 0.1s ease;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .statusbar-btn:hover {
+  background: #3C3C40;
+  color: #E0E0E0 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .statusbar-btn.active {
+  background: #3C3C40 !important;
+  border-color: #52525B !important;
+  color: #FFFFFF !important;
+}
+
+/* Model / Layout / 3D segmented toggle buttons */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #modelModeBtn,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #layoutModeBtn,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #threeDModeBtn,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .canvas-mode-btn,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .segmented-btn {
+  background: transparent;
+  color: #9D9D9D;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  font-size: 11px;
+  padding: 3px 8px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #modelModeBtn:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #layoutModeBtn:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #threeDModeBtn:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .canvas-mode-btn:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .segmented-btn:hover {
+  background: #3C3C40;
+  color: #E0E0E0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #modelModeBtn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #layoutModeBtn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #threeDModeBtn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .canvas-mode-btn.active,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .segmented-btn.active {
+  background: #2B2B2B;
+  color: #FFFFFF;
+  border-bottom: 2px solid #E0E0E0;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   8. MODALS, DROPDOWN MENUS & POPUPS (Zero Shadow Compliant)
+   ========================================================================== */
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-dialog,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menu-dropdown,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-dropdown-menu,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-dropdown-menu,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .home-dropdown-menu,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .dock-dropup,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .context-menu,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #quickPropsPanel,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) #fillSettingsPanel {
+  background: #252526 !important;
+  border: 1px solid #3F3F46 !important;
+  box-shadow: none !important;
+  border-radius: 2px;
+  color: #E0E0E0;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-dialog-header {
+  border-bottom: 1px solid #383838;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-dialog-footer {
+  border-top: 1px solid #383838;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menu-dropdown-item,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-dropdown-item,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-dropdown-item {
+  color: #E0E0E0;
+  border-radius: 2px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .menu-dropdown-item:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .ribbon-dropdown-item:hover,
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .tool-dropdown-item:hover {
+  background: #3C3C40;
+  color: #FFFFFF;
+}
+
+/* Modal action buttons */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal-btn {
+  background: #2B2B2B;
+  border: 1px solid #3F3F46;
+  color: #E0E0E0;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal-btn:hover {
+  background: #3C3C40;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal-btn.primary {
+  background: #3C3C40 !important;
+  border-color: #52525B !important;
+  color: #FFFFFF !important;
+  font-weight: 600;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .modal-btn.primary:hover {
+  background: #52525B !important;
+}
+
+/* CAD Application Settings Multi-Category Dialog (AutoCAD Theme) */
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-dialog {
+  background: #252526 !important;
+  border-color: #3F3F46 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-nav-sidebar {
+  background: #1E1E1E !important;
+  border-color: #3F3F46 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-nav-item {
+  color: #9D9D9D !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-nav-item:hover {
+  background: #2D2D30 !important;
+  color: #E0E0E0 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-nav-item.active {
+  background: #3C3C40 !important;
+  color: #FFFFFF !important;
+  border-color: #52525B !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-nav-item.active svg {
+  stroke: #FFFFFF !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-content-area {
+  background: #252526 !important;
+}
+
+:is([data-theme="charcoal-dark"], [data-theme="autocad-dark"]) .settings-dialog .tool-dialog-footer {
+  background: #1E1E1E !important;
+  border-color: #3F3F46 !important;
+}
+

@@ -1,0 +1,24 @@
+{
+  "id": "community-grid-helper",
+  "name": "Community Grid & Marker Helper",
+  "version": "1.0.0",
+  "author": "Community Developer",
+  "category": "drafting",
+  "description": "Starter community plugin demonstrating Plinth API extension: custom command and dynamic tool button.",
+  "primaryCmd": "GRIDMARK",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" y1=\"8\" x2=\"12\" y2=\"12\"/><line x1=\"12\" y1=\"16\" x2=\"12.01\" y2=\"16\"/></svg>",
+  "commands": [
+    {
+      "name": "GRIDMARK",
+      "description": "Draws a crosshair verification marker at the canvas center"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Grid Mark",
+      "cmdName": "GRIDMARK",
+      "tooltip": "Insert Grid Marker (GRIDMARK)"
+    }
+  ],
+  "code": "Plinth.registerCommand('GRIDMARK', function() {\n  Plinth.log('GRIDMARK command triggered! Marking origin point.');\n  var marker1 = { type: 'LINE', p1: { x: -500, y: 0 }, p2: { x: 500, y: 0 }, color: '#38bdf8', lineWidth: 2 };\n  var marker2 = { type: 'LINE', p1: { x: 0, y: -500 }, p2: { x: 0, y: 500 }, color: '#38bdf8', lineWidth: 2 };\n  Plinth.addEntity(marker1);\n  Plinth.addEntity(marker2);\n  Plinth.log('Crosshair reference marker added at origin.');\n});\nPlinth.addToolButton(\n  '<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 3v18M3 12h18\"/></svg>',\n  'Insert Grid Marker (GRIDMARK)',\n  'GRIDMARK'\n);\nPlinth.log('Sample Community Plugin active. Type GRIDMARK or click tool button.');"
+}

@@ -1,0 +1,26 @@
+{
+  "appId": "com.zynecad.zyne3d",
+  "productName": "Zyne3D Archviz Studio",
+  "artifactName": "Zyne3D-Plugin-Setup.${ext}",
+  "compression": "normal",
+  "directories": {
+    "output": "C:/Temp/zyne3d-build",
+    "app": "plugin/Zyne3D"
+  },
+  "files": [
+    "**/*"
+  ],
+  "win": {
+    "target": "nsis",
+    "icon": "public/icon.ico"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "uninstallDisplayName": "Zyne3D Archviz Studio Uninstaller",
+    "installerIcon": "public/icon.ico",
+    "uninstallerIcon": "public/icon.ico"
+  }
+}

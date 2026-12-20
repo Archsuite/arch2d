@@ -1,0 +1,1 @@
+// ---- Entity Base Class ----undefined

@@ -1,0 +1,195 @@
+  exportNativePDF(settings = {}) {
+    if (typeof jsPDF === 'undefined') {
+      this.cmdLog("Error: jsPDF library not loaded.");
+      return;
+    }
+
+    const range = settings.range || 'active'; // 'all', 'active', 'model'
+    const colorMode = settings.colorMode || 'color';
+    const scaleLineWeights = settings.scaleLineWeights !== false;
+    const globalScaleMode = settings.globalScaleMode || 'fit';
+
+    let layoutList = [];
+    if (this.workspaceMode === 'model') {
+      layoutList = [null]; // model space
+    } else {
+      if (range === 'active' && this.activePaperKey) {
+        layoutList = [this.layouts[this.activePaperKey]];
+      } else {
+        layoutList = Object.keys(this.layouts).map(k => this.layouts[k]);
+      }
+    }
+
+    if (layoutList.length === 0) return;
+
+    let doc = null;
+    let isFirstPage = true;
+
+    // Process each sheet as a page
+    for (const layout of layoutList) {
+      let extents = null;
+      let scale = 1;
+      let paperW = 210, paperH = 297; // mm
+      
+      const activeEntities = this.entities.filter(e => (e.space || 'model') === (layout ? layout.id : 'model'));
+
+    if (layout) {
+      paperW = layout.paper.w;
+      paperH = layout.paper.h;
+    } else {
+      let minX=Infinity, minY=Infinity, maxX=-Infinity, maxY=-Infinity;
+      for (const e of activeEntities) {
+        const bounds = e.getBoundingBox ? e.getBoundingBox() : null;
+        if(bounds) {
+          if(bounds.min.x<minX) minX=bounds.min.x;
+          if(bounds.min.y<minY) minY=bounds.min.y;
+          if(bounds.max.x>maxX) maxX=bounds.max.x;
+          if(bounds.max.y>maxY) maxY=bounds.max.y;
+        }
+      }
+      if (minX !== Infinity) {
+        extents = { min: new Vec2(minX, minY), max: new Vec2(maxX, maxY) };
+        const dw = maxX - minX, dh = maxY - minY;
+        const scaleX = dw > 1e-6 ? (paperW - 20) / dw : 1;
+        const scaleY = dh > 1e-6 ? (paperH - 20) / dh : 1;
+        scale = Math.min(scaleX, scaleY);
+      } else {
+        extents = { min: new Vec2(0,0), max: new Vec2(paperW, paperH) };
+      }
+    }
+
+    if (globalScaleMode !== 'fit') {
+      const parts = globalScaleMode.split(':');
+      if (parts.length === 2) {
+        scale = parseFloat(parts[0]) / parseFloat(parts[1]);
+      }
+    }
+
+    const isLandscape = paperW > paperH;
+    if (isFirstPage) {
+      doc = new jsPDF({
+        orientation: isLandscape ? 'landscape' : 'portrait',
+        unit: 'mm',
+        format: [paperW, paperH]
+      });
+      isFirstPage = false;
+    } else {
+      doc.addPage([paperW, paperH], isLandscape ? 'landscape' : 'portrait');
+    }
+
+    const resolveProps = (e) => {
+      let layer = this.layers.get(e.layer) || this.layers.get('0');
+      let color = e.color === 'ByLayer' ? (layer.color || '#000000') : e.color;
+      
+      if (colorMode === 'monochrome') {
+        color = '#000000';
+      } else if (colorMode === 'grayscale') {
+        if (color !== '#ffffff' && color !== '#000000') {
+           color = '#666666'; // Simple mapping for now
+        }
+      } else {
+        if (color === '#ffffff') color = '#000000';
+      }
+
+      // lineweight is stored in hundredths of mm (e.g. 25 = 0.25mm, 50 = 0.5mm)
+      // ByLayer values like layer.lineweight may come as raw mm already (e.g. 0.35)
+      const rawLW = e.lineweight === 'ByLayer' ? (layer.lineweight) : e.lineweight;
+      let rawStrokeW = parseFloat(rawLW);
+      if (isNaN(rawStrokeW) || rawStrokeW <= 0) rawStrokeW = 0.35; // default 0.35mm
+      // If value > 3, it's stored as hundredths-of-mm (e.g. 25, 50, 100); convert to mm
+      let strokeW = rawStrokeW > 3 ? rawStrokeW / 100 : rawStrokeW;
+      strokeW = Math.max(0.05, strokeW);
+      if (!scaleLineWeights) strokeW = 0.18;
+
+      let lt = e.linetype === 'ByLayer' ? (layer.linetype || 'continuous') : e.linetype;
+      let dash = null;
+      const ltScale = this.appSettings.linetypeScale || 1.0;
+      if(lt === 'dashed') dash = [8*ltScale, 4*ltScale];
+      else if(lt === 'dotted') dash = [2*ltScale, 4*ltScale];
+      else if(lt === 'dashdot') dash = [8*ltScale, 4*ltScale, 2*ltScale, 4*ltScale];
+      return { color, strokeW, dash };
+    };
+
+    const applyProps = (props) => {
+      doc.setDrawColor(props.color);
+      // Reset fill to transparent so geometry-only entities don't accidentally get filled
+      // Wall layer fill code sets its own fill color explicitly via fillPdfPoly
+      doc.setFillColor(255, 255, 255, 0);
+      doc.setLineWidth(props.strokeW);
+      if (props.dash) {
+        if (doc.setLineDashPattern) doc.setLineDashPattern(props.dash, 0);
+      } else {
+        if (doc.setLineDashPattern) doc.setLineDashPattern([], 0);
+      }
+    };
+
+    const renderEntityToJSPDF = (e, transformWorldToPdf, vpScale, vpClipPoly, globalScale = 1, drawPass = 'all') => {
+      let annotativeScale = 1;
+      if (e.annotative && vpScale !== undefined) {
+        annotativeScale = 1 / vpScale;
+      } else if (e.dimScale) {
+        annotativeScale = e.dimScale;
+      }
+      
+      const props = resolveProps(e);
+      if (props.dash && globalScale !== undefined) {
+        props.dash = props.dash.map(d => d * globalScale);
+      }
+      applyProps(props);
+      
+      const drawClippedLine = (x1, y1, x2, y2) => {
+        if (!vpClipPoly) {
+          doc.line(x1, y1, x2, y2);
+          return;
+        }
+        const xmin = vpClipPoly[0].x, xmax = vpClipPoly[2].x;
+        const ymin = vpClipPoly[0].y, ymax = vpClipPoly[2].y;
+        const INSIDE = 0, LEFT = 1, RIGHT = 2, BOTTOM = 4, TOP = 8;
+        const computeCode = (x, y) => {
+          let code = INSIDE;
+          if (x < xmin) code |= LEFT;
+          else if (x > xmax) code |= RIGHT;
+          if (y < ymin) code |= TOP;
+          else if (y > ymax) code |= BOTTOM;
+          return code;
+        };
+        let code1 = computeCode(x1, y1);
+        let code2 = computeCode(x2, y2);
+        let accept = false;
+        while (true) {
+          if (!(code1 | code2)) { accept = true; break; }
+          else if (code1 & code2) { break; }
+          else {
+            let codeOut = code1 ? code1 : code2;
+            let x, y;
+            if (codeOut & TOP) { x = x1 + (x2 - x1) * (ymin - y1) / (y2 - y1); y = ymin; }
+            else if (codeOut & BOTTOM) { x = x1 + (x2 - x1) * (ymax - y1) / (y2 - y1); y = ymax; }
+            else if (codeOut & RIGHT) { y = y1 + (y2 - y1) * (xmax - x1) / (x2 - x1); x = xmax; }
+const ox=pc.width/2-(mnx+dw/2)*scale;
+        const oy=pc.height/2+(mny+dh/2)*scale;
+        
+        const tempTf=new Transform();
+        tempTf.scale=scale;
+        tempTf.offsetX=ox;
+        tempTf.offsetY=oy;
+        
+        pctx.strokeStyle='#000';
+        pctx.lineWidth=0.5;
+        activeEntities.forEach(e=>{
+          pctx.save();
+          this.drawEntity(pctx, e, tempTf);
+          pctx.restore();
+        });
+      }
+    },50);
+  }
+
+  doExportPDF() {
+    const range = document.getElementById('printDlgRange') ? document.getElementById('printDlgRange').value : 'active';
+    const colorMode = document.getElementById('printDlgColor') ? document.getElementById('printDlgColor').value : 'color';
+    const scaleLineWeights = document.getElementById('printDlgScaleLineweights') ? document.getElementById('printDlgScaleLineweights').checked : true;
+    const globalScaleMode = document.getElementById('printDlgScale') ? document.getElementById('printDlgScale').value : 'fit';
+    
+    this.exportNativePDF({ range, colorMode, scaleLineWeights, globalScaleMode });
+  }
+  

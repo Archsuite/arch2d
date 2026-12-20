@@ -1,0 +1,21 @@
+{
+  "name": "zyne3d",
+  "productName": "Zyne3D Archviz Studio",
+  "version": "0.1.0",
+  "description": "Realtime Parametric 3D Archviz Studio Plugin for ZyneCAD",
+  "main": "main.cjs",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build"
+  },
+  "keywords": [
+    "zynecad",
+    "cad",
+    "archviz",
+    "parametric",
+    "bim",
+    "threejs"
+  ],
+  "author": "ZyneCAD Team",
+  "license": "Proprietary"
+}

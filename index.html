@@ -1,0 +1,4125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Arch2D — Precision Architectural 2D CAD &amp; BIM Documentation Platform</title>
+  <meta name="description" content="Arch2D — High-performance architectural 2D drafting and BIM detailing on the web and desktop. Native AutoCAD DXF compatibility, parametric building elements, and scale-accurate vector PDF production.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+
+  <script>
+    // Initialize Theme immediately before render to avoid flash
+    (function() {
+      const saved = localStorage.getItem('narra2d_theme') || localStorage.getItem('architectcad_theme') || localStorage.getItem('plinth_theme');
+      if (saved === 'light' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches)) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      } else if (saved === 'charcoal-dark' || saved === 'autocad-dark') {
+        document.documentElement.setAttribute('data-theme', 'charcoal-dark');
+      } else {
+        document.documentElement.removeAttribute('data-theme');
+      }
+    })();
+  </script>
+
+  <style>
+    /* ============================================================ */
+    /* DESIGN SYSTEM: CSS CUSTOM PROPERTIES                         */
+    /* ============================================================ */
+    :root {
+      --bg-canvas: #000000;
+      --bg-surface: #0a0a0a;
+      --bg-surface-elevated: #141414;
+      --bg-surface-subtle: rgba(255, 255, 255, 0.04);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --border-focus: rgba(255, 255, 255, 0.40);
+      --border-highlight: rgba(255, 255, 255, 0.22);
+      --text-main: #ffffff;
+      --text-muted: #a3a3a3;
+      --text-dim: #737373;
+      --accent: #ffffff;
+      --accent-bright: #ffffff;
+      --accent-glow: rgba(255, 255, 255, 0.06);
+      --emerald: #ffffff;
+      --emerald-glow: rgba(255, 255, 255, 0.06);
+      --amber: #ffffff;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    /* Architectural Light Mode Design Token Overrides */
+    [data-theme="light"] {
+      --bg-canvas: #ffffff;
+      --bg-surface: #fafafa;
+      --bg-surface-elevated: #f4f4f5;
+      --bg-surface-subtle: rgba(0, 0, 0, 0.03);
+      --border-subtle: rgba(0, 0, 0, 0.10);
+      --border-focus: rgba(0, 0, 0, 0.50);
+      --border-highlight: rgba(0, 0, 0, 0.18);
+      --text-main: #000000;
+      --text-muted: #525252;
+      --text-dim: #737373;
+      --accent: #000000;
+      --accent-bright: #ffffff;
+      --accent-glow: rgba(0, 0, 0, 0.05);
+      --emerald: #000000;
+      --emerald-glow: rgba(0, 0, 0, 0.05);
+      --amber: #000000;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      overflow-x: hidden;
+      overflow-y: auto;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image: 
+        linear-gradient(to right, var(--border-subtle) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--border-subtle) 1px, transparent 1px);
+      background-size: 32px 32px, 32px 32px;
+      background-attachment: fixed;
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* Selection & Scrollbar */
+    ::selection {
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-canvas);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-highlight);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim);
+    }
+
+    /* Container Utility */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .container-wide {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .container-hero {
+      max-width: 1680px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ============================================================ */
+    /* NAVIGATION BAR                                               */
+    /* ============================================================ */
+    .landing-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 9, 13, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: all 0.2s ease;
+    }
+    [data-theme="light"] .landing-nav {
+      background: rgba(248, 250, 252, 0.88);
+    }
+    .nav-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+      width: 100%;
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-logo-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.25rem;
+      letter-spacing: -0.03em;
+      color: var(--text-main);
+    }
+    .brand-title span {
+      font-weight: 400;
+      color: var(--text-muted);
+    }
+    .version-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 100px;
+      padding: 2px 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Button System */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 16px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      font-family: var(--font-body);
+      border: 1px solid transparent;
+    }
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    .btn-lg {
+      padding: 10px 20px;
+      font-size: 0.9rem;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+    .btn-accent {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-accent:hover {
+      background: #e5e5e5;
+      border-color: #e5e5e5;
+      transform: translateY(-1px);
+    }
+    .btn-accent:hover {
+      background: #0284c7;
+      border-color: var(--accent-bright);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+    .btn-ghost:hover {
+      background: var(--bg-surface-subtle);
+      color: var(--text-main);
+      border-color: var(--border-highlight);
+    }
+    .btn-subtle {
+      background: var(--bg-surface-subtle);
+      color: var(--text-muted);
+      border-color: var(--border-subtle);
+    }
+    .btn-subtle:hover {
+      background: var(--border-subtle);
+      color: var(--text-main);
+      border-color: var(--border-highlight);
+    }
+
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .theme-toggle-btn:hover {
+      color: var(--text-main);
+      border-color: var(--border-highlight);
+    }
+    .icon-sun { display: none; }
+    .icon-moon { display: block; }
+    [data-theme="light"] .icon-sun { display: block; }
+    [data-theme="light"] .icon-moon { display: none; }
+
+    /* Mobile Hamburger */
+    .mobile-menu-btn {
+      display: none;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 8px;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
+      backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 24px;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 99;
+    }
+    .mobile-drawer.open {
+      display: flex;
+    }
+    .mobile-drawer a:not(.btn) {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 1rem;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    /* ============================================================ */
+    /* HERO SECTION                                                 */
+    /* ============================================================ */
+    .hero-section {
+      padding: 56px 0 44px;
+      text-align: center;
+      position: relative;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: var(--emerald-glow);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 100px;
+      padding: 4px 14px;
+      margin-bottom: 20px;
+    }
+    .hero-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+      animation: pulseDot 2s infinite ease-in-out;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.18;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+      max-width: 780px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, var(--text-main) 20%, var(--text-muted) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-title .accent-text {
+      color: var(--accent);
+      font-style: normal;
+    }
+
+    .hero-desc {
+      font-size: clamp(0.92rem, 1.4vw, 1.05rem);
+      color: var(--text-muted);
+      max-width: 640px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+      font-weight: 400;
+    }
+
+    .hero-cta-cluster {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 36px;
+    }
+
+    .hero-trust-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      color: var(--text-dim);
+      font-size: 0.78rem;
+      font-family: var(--font-mono);
+      margin-bottom: 44px;
+      flex-wrap: wrap;
+    }
+    .hero-trust-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Media Showcase Frame */
+    .showcase-frame-wrap {
+      position: relative;
+      max-width: 1620px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .showcase-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, var(--accent-glow), transparent 70%);
+      filter: blur(70px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .showcase-frame {
+      position: relative;
+      z-index: 1;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] .showcase-frame {
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.08);
+    }
+    .showcase-header {
+      height: 42px;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+    }
+    .showcase-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .showcase-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-highlight);
+    }
+    .showcase-address {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 3px 14px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .showcase-telemetry {
+      display: flex;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--emerald);
+      background: var(--emerald-glow);
+      padding: 3px 10px;
+      border-radius: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+    .showcase-body {
+      width: 100%;
+      height: 840px;
+      position: relative;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+    .showcase-cad-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: transparent;
+    }
+    @media (max-width: 1440px) {
+      .showcase-body { height: 760px; }
+    }
+    @media (max-width: 992px) {
+      .showcase-body { height: 600px; }
+      .showcase-address { display: none; }
+    }
+    @media (max-width: 600px) {
+      .showcase-body { height: 480px; }
+    }
+
+    /* Floating Badges */
+    .floating-hud {
+      position: absolute;
+      z-index: 2;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-md);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .floating-hud-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-glow);
+      color: var(--accent);
+    }
+    .floating-hud-title {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .floating-hud-sub {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .hud-top-left {
+      top: -20px;
+      left: -16px;
+    }
+    .hud-bottom-right {
+      bottom: -20px;
+      right: -16px;
+    }
+
+    /* ============================================================ */
+    /* LIVE INTERACTIVE MINI-CAD SANDBOX                            */
+    /* ============================================================ */
+    .sandbox-section {
+      padding: 70px 0;
+      position: relative;
+    }
+    .section-eyebrow {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: clamp(1.45rem, 2.4vw, 1.95rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 0.94rem;
+      max-width: 580px;
+      line-height: 1.55;
+      margin-bottom: 36px;
+    }
+
+    /* ============================================================ */
+    /* REAL CAD EMBEDDED WORKSPACE SANDBOX                          */
+    /* ============================================================ */
+    .sandbox-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      position: relative;
+    }
+    .sandbox-header-bar {
+      padding: 10px 18px;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .sandbox-header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sandbox-header-dots {
+      display: flex;
+      gap: 6px;
+    }
+    .sandbox-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-subtle);
+    }
+    .sandbox-address-pill {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      padding: 4px 12px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sandbox-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sandbox-telemetry-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--emerald);
+      background: var(--emerald-glow);
+      padding: 3px 8px;
+      border-radius: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sandbox-iframe-wrap {
+      position: relative;
+      width: 100%;
+      height: 640px;
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+    #realCadAppIframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: transparent;
+    }
+    @media (max-width: 992px) {
+      .sandbox-iframe-wrap { height: 540px; }
+    }
+    @media (max-width: 600px) {
+      .sandbox-iframe-wrap { height: 460px; }
+      .sandbox-address-pill { display: none; }
+    }
+
+    /* ============================================================ */
+    /* BENTO FEATURE MATRIX (6 CORE PILLARS)                        */
+    /* ============================================================ */
+    .bento-section {
+      padding: 70px 0;
+    }
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .bento-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .bento-card:hover {
+      border-color: var(--border-focus);
+      transform: translateY(-2px);
+    }
+    .bento-card.span-2 {
+      grid-column: span 2;
+    }
+    .bento-card-top {
+      margin-bottom: 20px;
+    }
+    .bento-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+    .bento-icon.cyan  { color: var(--text-main); background: var(--bg-surface-elevated); border-color: var(--border-subtle); }
+    .bento-icon.green { color: var(--text-main); background: var(--bg-surface-elevated); border-color: var(--border-subtle); }
+    .bento-icon.amber { color: var(--text-main); background: var(--bg-surface-elevated); border-color: var(--border-subtle); }
+    .bento-icon.purple { color: var(--text-main); background: var(--bg-surface-elevated); border-color: var(--border-subtle); }
+
+    .bento-card-title {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .bento-card-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .bento-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+    }
+    .bento-chip {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 3px 8px;
+    }
+
+    /* ============================================================ */
+    /* SKETCHUP 3D BRIDGE LIVE DEMO SECTION                         */
+    /* ============================================================ */
+    .bridge-section {
+      padding: 70px 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      position: relative;
+    }
+    .bridge-tabs {
+      display: inline-flex;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 24px;
+    }
+    .bridge-tab-btn {
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-heading);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .bridge-tab-btn:hover {
+      color: var(--text-main);
+    }
+    .bridge-tab-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-subtle);
+    }
+    [data-theme="light"] .bridge-tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      border-color: rgba(0,0,0,0.12);
+    }
+    .bridge-stage {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 24px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      align-items: stretch;
+      margin-bottom: 32px;
+    }
+    .bridge-canvas-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      position: relative;
+      min-height: 380px;
+      display: flex;
+      flex-direction: column;
+    }
+    .bridge-canvas-header {
+      padding: 9px 14px;
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+    .bridge-canvas-wrap {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 340px;
+      overflow: hidden;
+    }
+    #bridgeCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .bridge-info-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+      padding: 4px;
+    }
+    .bridge-step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .bridge-step-item {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .bridge-step-item:hover {
+      border-color: var(--border-highlight);
+    }
+    .bridge-step-item.active {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .bridge-step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .bridge-step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+    .bridge-step-item.active .bridge-step-num {
+      background: var(--accent);
+      color: #08090d;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .bridge-step-desc {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      padding-left: 28px;
+    }
+    .bridge-features-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .bridge-feature-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .bridge-feature-title {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 0.86rem;
+      color: var(--text-main);
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bridge-feature-title svg {
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .bridge-feature-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* ============================================================ */
+    /* PLUGIN MARKETPLACE & COMMUNITY ECOSYSTEM                      */
+    /* ============================================================ */
+    .plugins-section {
+      padding: 75px 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      position: relative;
+    }
+    .plugin-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    @media (max-width: 1024px) {
+      .plugin-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .plugin-grid { grid-template-columns: 1fr; }
+    }
+    .plugin-eco-card {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .plugin-eco-card:hover {
+      border-color: var(--border-highlight);
+      transform: translateY(-2px);
+    }
+    .plugin-eco-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .plugin-eco-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .plugin-eco-badge {
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+    }
+    .plugin-eco-badge.official {
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.3);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .plugin-eco-title {
+      font-family: var(--font-heading);
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+    .plugin-eco-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 14px;
+    }
+    .plugin-eco-features {
+      list-style: none;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .plugin-eco-features li {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .plugin-eco-features li svg {
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .plugin-eco-cmds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+    .plugin-eco-cmd {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+    }
+    .plugin-eco-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: auto;
+    }
+    .plugin-dev-box {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 900px) {
+      .plugin-dev-box { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================ */
+    /* PERFORMANCE ENGINE BENCHMARKS                                */
+    /* ============================================================ */
+    .perf-section {
+      padding: 70px 0;
+      background: linear-gradient(180deg, transparent, var(--accent-glow), transparent);
+    }
+    .perf-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--border-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 36px;
+    }
+    .perf-stat-box {
+      background: var(--bg-surface);
+      padding: 28px 20px;
+      position: relative;
+    }
+    .perf-stat-badge {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-glow);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      position: absolute;
+      top: 16px;
+      right: 16px;
+    }
+    .perf-stat-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.8rem, 2.6vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-main);
+      margin-bottom: 8px;
+    }
+    .perf-stat-value span {
+      font-size: 0.45em;
+      color: var(--accent);
+      font-weight: 600;
+      vertical-align: super;
+    }
+    .perf-stat-lbl {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ============================================================ */
+    /* COMPARISON MATRIX                                            */
+    /* ============================================================ */
+    .comp-section {
+      padding: 70px 0;
+    }
+    .comp-table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.88rem;
+    }
+    .comp-table th, .comp-table td {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .comp-table th {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      background: var(--bg-surface-elevated);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .comp-table th.highlight {
+      color: var(--accent);
+      background: var(--accent-glow);
+    }
+    .comp-table td.highlight {
+      background: var(--accent-glow);
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    /* ============================================================ */
+    /* PRICING SECTION                                              */
+    /* ============================================================ */
+    .pricing-section {
+      padding: 70px 0;
+    }
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 20px;
+      max-width: 1140px;
+      margin: 0 auto;
+    }
+    .pricing-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 32px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .pricing-card.featured {
+      background: linear-gradient(160deg, var(--accent-glow), var(--bg-surface));
+      border-color: var(--accent);
+      transform: scale(1.02);
+    }
+    .pricing-badge {
+      position: absolute;
+      top: -12px;
+      right: 24px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #08090d;
+      background: var(--accent);
+      padding: 3px 10px;
+      border-radius: 100px;
+      text-transform: uppercase;
+    }
+    .pricing-tier-name {
+      font-family: var(--font-heading);
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+    .pricing-tier-desc {
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+    .pricing-amount {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1;
+      margin-bottom: 20px;
+    }
+    .pricing-amount span {
+      font-size: 0.9rem;
+      font-family: var(--font-body);
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pricing-feature {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+    .pricing-feature svg {
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+
+    /* ============================================================ */
+    /* CHANGELOG & RELEASES SECTION                                 */
+    /* ============================================================ */
+    .changelog-section {
+      padding: 70px 0;
+    }
+    .release-hero-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+      margin-bottom: 24px;
+    }
+    .release-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .release-tag-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: var(--accent-glow);
+      color: var(--accent);
+      border: 1px solid var(--border-subtle);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+    .release-date {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+    }
+    .release-hero-title {
+      font-family: var(--font-heading);
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+    .release-highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .release-highlight-item {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 16px;
+    }
+    .release-highlight-title {
+      font-family: var(--font-heading);
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+    .release-highlight-text {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    /* Changelog Modal */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 5, 8, 0.85);
+      backdrop-filter: blur(16px);
+      z-index: 1000;
+      padding: 40px 20px;
+      overflow-y: auto;
+    }
+    [data-theme="light"] .modal-overlay {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    .modal-overlay.open {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+    .modal-window {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-highlight);
+      border-radius: var(--radius-xl);
+      max-width: 860px;
+      width: 100%;
+      padding: 32px;
+      position: relative;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 14px;
+    }
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .modal-close-btn {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      padding: 6px;
+      cursor: pointer;
+    }
+    .modal-close-btn:hover {
+      color: var(--text-main);
+      background: var(--border-subtle);
+    }
+    .modal-filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .modal-select {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    .accordion-card {
+      background: var(--bg-surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+    .accordion-header {
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+    .accordion-header:hover {
+      background: var(--border-subtle);
+    }
+    .accordion-body {
+      padding: 0 18px 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+    .accordion-card.collapsed .accordion-body {
+      display: none;
+    }
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+      color: var(--text-dim);
+    }
+    .accordion-card.collapsed .accordion-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* ============================================================ */
+    /* ABOUT, ROADMAP & FEEDBACK                                    */
+    /* ============================================================ */
+    .about-section {
+      padding: 70px 0;
+    }
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+    .about-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 30px;
+    }
+    .about-card h3 {
+      font-family: var(--font-heading);
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      color: var(--text-main);
+    }
+    .roadmap-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .roadmap-item {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      padding-left: 18px;
+      position: relative;
+    }
+    .roadmap-item::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .roadmap-item.completed::before {
+      background: var(--emerald);
+    }
+    .roadmap-item strong {
+      color: var(--text-main);
+    }
+
+    /* Feedback Form */
+    .feedback-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .form-control {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+    }
+    textarea.form-control {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    /* ============================================================ */
+    /* FOOTER                                                       */
+    /* ============================================================ */
+    .landing-footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      padding: 60px 0 32px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 36px;
+      margin-bottom: 44px;
+    }
+    .footer-col-title {
+      font-family: var(--font-heading);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.84rem;
+      transition: color 0.15s;
+    }
+    .footer-links a:hover {
+      color: var(--text-main);
+    }
+    .footer-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 24px;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    /* ============================================================ */
+    /* RESPONSIVE BREAKPOINTS                                       */
+    /* ============================================================ */
+    @media (max-width: 992px) {
+      .bento-grid { grid-template-columns: 1fr 1fr; }
+      .bento-card.span-2 { grid-column: span 2; }
+      .bridge-stage { grid-template-columns: 1fr; }
+      .bridge-features-grid { grid-template-columns: 1fr 1fr; }
+      .perf-stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .pricing-card.featured { transform: none; }
+      .about-grid { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .mobile-menu-btn { display: inline-flex; }
+      .hero-title { font-size: 1.8rem; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-card.span-2 { grid-column: span 1; }
+      .bridge-features-grid { grid-template-columns: 1fr; }
+      .release-highlights-grid { grid-template-columns: 1fr; }
+      .floating-hud { display: none; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================ -->
+  <!-- TOP NAVIGATION BAR                                           -->
+  <!-- ============================================================ -->
+  <nav class="landing-nav">
+    <div class="container-hero nav-inner">
+      
+      <!-- Brand & Version -->
+      <a href="index.html" class="brand-group">
+        <div class="brand-title">Arch <span>2D</span></div>
+        <span class="version-tag">v0.1.0-beta.33</span>
+      </a>
+
+      <!-- Desktop Links -->
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#plugins">Plugins</a>
+        <a href="#sketchup-bridge">Sketchup Bridge</a>
+        <a href="#engine">Engine Specs</a>
+        <a href="#pricing">Plans &amp; Pricing</a>
+        <a href="#releases" onclick="openChangelogModal()">Release Notes</a>
+        <a href="#about">Roadmap</a>
+      </div>
+
+      <!-- Action Cluster -->
+      <div class="nav-actions">
+        
+        <!-- Light/Dark Mode Switcher -->
+        <button class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()" aria-label="Toggle Light and Dark mode" title="Toggle Light / Dark Mode">
+          <!-- Sun Icon (shown in Light Mode) -->
+          <svg class="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <!-- Moon Icon (shown in Dark Mode) -->
+          <svg class="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+
+        <!-- PWA Install Button -->
+        <button id="pwa-install-btn" class="btn btn-sm btn-ghost" style="display: none;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Install App
+        </button>
+
+        <!-- Launch Button -->
+        <a href="app.html" class="btn btn-sm btn-primary" style="display:inline-flex; align-items:center; gap:6px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Launch</span>
+        </a>
+
+        <!-- Mobile Hamburger Button -->
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </nav>
+
+  <!-- Mobile Dropdown Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#features" onclick="closeMobileDrawer()">Architectural Tools</a>
+    <a href="#plugins" onclick="closeMobileDrawer()">Plugin Marketplace</a>
+    <a href="#sketchup-bridge" onclick="closeMobileDrawer()">Trimble SketchUp Bridge</a>
+    <a href="#engine" onclick="closeMobileDrawer()">Engine Specs</a>
+    <a href="#pricing" onclick="closeMobileDrawer()">Plans &amp; Pricing</a>
+    <a href="javascript:void(0)" onclick="closeMobileDrawer(); openChangelogModal();">Release Notes</a>
+    <a href="#about" onclick="closeMobileDrawer()">Roadmap &amp; About</a>
+    
+    <div style="display: flex; gap: 10px; margin-top: 8px;">
+      <a href="app.html" class="btn btn-accent" style="flex:1; text-align:center;">Launch Arch2D</a>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- HERO SECTION                                                 -->
+  <!-- ============================================================ -->
+  <header class="hero-section">
+    <div class="container-hero">
+      
+      <div class="hero-pill">
+        <div class="hero-pill-dot"></div>
+        PRECISION ARCHITECTURAL 2D CAD &amp; DETAILING
+      </div>
+
+      <h1 class="hero-title">
+        <span class="gradient-text">Architectural drafting.</span><br>
+        <span class="accent-text">Built for the modern web.</span>
+      </h1>
+
+      <p class="hero-desc">
+        A lightweight, precision 2D CAD and detailing workspace with hardware-accelerated pan and zoom. Open native DXF drawings, draft with parametric building components, and export print-ready vector sheets.
+      </p>
+
+      <!-- CTA Cluster -->
+      <div class="hero-cta-cluster">
+        <a href="app.html" class="btn btn-lg btn-primary">
+          <span>Launch Arch2D</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="app.html?mode=demo" class="btn btn-lg btn-ghost">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+          Open Interactive Demo
+        </a>
+        <a href="#pricing" class="btn btn-lg btn-subtle">
+          View Plans &amp; Pricing
+        </a>
+      </div>
+
+      <!-- Trust Bar -->
+      <div class="hero-trust-bar">
+        <div class="hero-trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Free Core 2D Drafting
+        </div>
+        <div class="hero-trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          AutoCAD DXF 1:1 Round-Trip
+        </div>
+        <div class="hero-trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          Trimble SketchUp Direct Sync
+        </div>
+        <div class="hero-trust-item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          True Vector PDF Output
+        </div>
+      </div>
+
+      <!-- Showcase Media Container (Real CAD App at the Top of the Landing Page) -->
+      <div class="showcase-frame-wrap">
+        <div class="showcase-glow"></div>
+
+        <!-- Frame Hosting Real Arch2D App Directly at the Top of Landing Page -->
+        <div class="showcase-frame">
+          <div class="showcase-body">
+            <iframe 
+              id="realCadAppIframe" 
+              src="app.html?embed=1&mode=demo" 
+              title="Real Arch2D Workspace Live Embed" 
+              class="showcase-cad-iframe"
+              loading="eager"
+              allow="clipboard-read; clipboard-write; fullscreen"
+              allowfullscreen>
+            </iframe>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ============================================================ -->
+  <!-- BENTO FEATURE MATRIX (6 CORE PILLARS)                        -->
+  <!-- ============================================================ -->
+  <section class="bento-section" id="features">
+    <div class="container">
+      
+      <div style="text-align: center; margin-bottom: 40px;">
+        <span class="section-eyebrow">CORE ARCHITECTURAL TOOLS</span>
+        <h2 class="section-title">Designed specifically for architectural production.</h2>
+        <p class="section-desc" style="margin-left: auto; margin-right: auto;">
+          Built by an architect to remove drafting bottlenecks, maintain graphic standards, and simplify sheet delivery.
+        </p>
+      </div>
+
+      <div class="bento-grid">
+        
+        <!-- 1. Parametric Walls & Hosted Openings -->
+        <div class="bento-card span-2">
+          <div class="bento-card-top">
+            <div class="bento-icon cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v16"/><path d="M9 21v-8a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v8"/><line x1="4" y1="21" x2="20" y2="21"/></svg>
+            </div>
+            <h3 class="bento-card-title">Parametric Walls &amp; Hosted Openings</h3>
+            <p class="bento-card-desc">
+              Draft continuous cavity walls with clean L, T, and X mitered junctions and automatic poché fill. Doors and windows insert directly into host walls with standard swing geometry, multi-track sliding panels, and pocket assemblies.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">Auto-Mitered Junctions</span>
+            <span class="bento-chip">Graphic Poché Hatch</span>
+            <span class="bento-chip">Multi-Track Sliders</span>
+            <span class="bento-chip">Pocket Assemblies</span>
+          </div>
+        </div>
+
+        <!-- 2. Room Detection & Solar Sciagraphy -->
+        <div class="bento-card">
+          <div class="bento-card-top">
+            <div class="bento-icon amber">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            </div>
+            <h3 class="bento-card-title">Space Boundaries &amp; Solar Sciagraphy</h3>
+            <p class="bento-card-desc">
+              Detect enclosed room polygons with automatic net area calculations (m²). Generate true solar wall cast shadows with soft ambient diffusion for clear presentation plans.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">Net Floor Area (m²)</span>
+            <span class="bento-chip">Solar Cast Shadows</span>
+            <span class="bento-chip">Zone Color Washes</span>
+          </div>
+        </div>
+
+        <!-- 3. Paper Space Layouts & Dynamic Viewports -->
+        <div class="bento-card">
+          <div class="bento-card-top">
+            <div class="bento-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="12" height="8" rx="1"/><line x1="6" y1="17" x2="14" y2="17"/></svg>
+            </div>
+            <h3 class="bento-card-title">Paper Space Layouts &amp; Sheet Publishing</h3>
+            <p class="bento-card-desc">
+              Assemble multi-sheet drawing sets with standardized architectural title blocks. Viewport titles synchronize automatically with drawing numbers, scales, and true 1:1 vector PDF output.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">Dynamic Sheet Titles</span>
+            <span class="bento-chip">Standard Title Blocks</span>
+            <span class="bento-chip">True 1:1 Vector PDF</span>
+          </div>
+        </div>
+
+        <!-- 4. AI Computational AutoDrafting -->
+        <div class="bento-card">
+          <div class="bento-card-top">
+            <div class="bento-icon purple">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18L12 3 3 21z"/><path d="M8 18h8L12 10 8 18z"/></svg>
+            </div>
+            <h3 class="bento-card-title">AI Assisted Drafting &amp; Block Generation</h3>
+            <p class="bento-card-desc">
+              Generate coordinated 3-sheet drawing packages (Site Plan, Floor Plan, Elevations) from basic project parameters, or convert reference photographs into clean vector CAD blocks.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">Coordinated Sheet Sets</span>
+            <span class="bento-chip">Raster-to-Vector Blocks</span>
+            <span class="bento-chip">Automated Dimensions</span>
+          </div>
+        </div>
+
+        <!-- 5. Structural & MEP Detailing -->
+        <div class="bento-card">
+          <div class="bento-card-top">
+            <div class="bento-icon cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="4" x2="20" y2="4"/><line x1="4" y1="20" x2="20" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="8" y1="4" x2="8" y2="8"/><line x1="16" y1="4" x2="16" y2="8"/><line x1="8" y1="16" x2="8" y2="20"/><line x1="16" y1="16" x2="16" y2="20"/></svg>
+            </div>
+            <h3 class="bento-card-title">Structural &amp; Building Systems Detailing</h3>
+            <p class="bento-card-desc">
+              Detail reinforced concrete beams and columns with 135° seismic stirrup hooks, draw continuous strip footings, and place standardized ANSI and IEC electrical device symbols.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">RC Rebar Details</span>
+            <span class="bento-chip">Wall Strip Footings</span>
+            <span class="bento-chip">ANSI &amp; IEC Electrical</span>
+          </div>
+        </div>
+
+        <!-- 6. Trimble SketchUp 3D Bridge -->
+        <div class="bento-card">
+          <div class="bento-card-top">
+            <div class="bento-icon green">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <h3 class="bento-card-title">Trimble SketchUp 3D Bridge</h3>
+            <p class="bento-card-desc">
+              Export 2D floor plans directly into clean, watertight 3D solid groups in SketchUp with clean opening cutouts and slice 3D models into 2D vector elevations with automatic layer classification.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">Watertight 3D Solids</span>
+            <span class="bento-chip">Opening Cutouts</span>
+            <span class="bento-chip">2D Elevation Slicing</span>
+          </div>
+        </div>
+
+        <!-- 7. Project Office & Specification Doc Writer -->
+        <div class="bento-card">
+          <div class="bento-card-top">
+            <div class="bento-icon emerald">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            </div>
+            <h3 class="bento-card-title">Contract &amp; Specification Writer</h3>
+            <p class="bento-card-desc">
+              Draft professional architectural agreements and CSI 16-Division MasterFormat technical specifications. Includes page setup (A4, Letter, A3, Legal, margins), rich typography, and native OpenDocument (.ODT) export.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">LibreOffice / Word .ODT</span>
+            <span class="bento-chip">Page Setup &amp; Sizes</span>
+            <span class="bento-chip">CSI MasterFormat</span>
+            <span class="bento-chip">CAD Sheet Placement</span>
+          </div>
+        </div>
+
+        <!-- 8. Automated Schedules, BOM & Concept Moodboards -->
+        <div class="bento-card span-2">
+          <div class="bento-card-top">
+            <div class="bento-icon cyan">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
+            </div>
+            <h3 class="bento-card-title">Live Takeoff Schedules &amp; Concept Moodboards</h3>
+            <p class="bento-card-desc">
+              Extract real-time architectural takeoff tables for doors, windows, RC columns, RC beams, isolated footings, room finishes, and furniture (FF&E). Create curated material palettes (Japandi, Luxury, Industrial, Biophilic) and place them directly onto CAD sheets with 100% loss-free DXF persistence.
+            </p>
+          </div>
+          <div class="bento-chips">
+            <span class="bento-chip">Live CAD Takeoffs</span>
+            <span class="bento-chip">Door &amp; Window Schedules</span>
+            <span class="bento-chip">Structural RC Schedules</span>
+            <span class="bento-chip">Interactive BOM Spreadsheets</span>
+            <span class="bento-chip">Curated Moodboards</span>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- MODULAR PLUGIN MARKETPLACE & COMMUNITY ECOSYSTEM             -->
+  <!-- ============================================================ -->
+  <section class="plugins-section" id="plugins">
+    <div class="container">
+      
+      <div style="text-align: center; margin-bottom: 44px;">
+        <span class="section-eyebrow">MODULAR STUDIO EXTENSIONS</span>
+        <h2 class="section-title">Free Core 2D CAD. Infinite Modular Studios.</h2>
+        <p class="section-desc" style="margin-left: auto; margin-right: auto; max-width: 680px;">
+          Arch2D's core CAD drafting engine is 100% free and open. Extend your workspace with specialized discipline studios or build your own custom plugins with our modern JavaScript &amp; JSON (<code style="font-family:var(--font-mono); color:var(--text-main); font-weight:600;">.npi</code>) package ecosystem.
+        </p>
+      </div>
+
+      <!-- Studio Plugins Grid -->
+      <div class="plugin-grid">
+        
+        <!-- 1. Architecture Studio -->
+        <div class="plugin-eco-card">
+          <div>
+            <div class="plugin-eco-header">
+              <div class="plugin-eco-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 10h2v3H9zm4 0h2v3h-2zm-4 5h2v3H9zm4 0h2v3h-2z"/></svg>
+              </div>
+              <span class="plugin-eco-badge official">Built-in &bull; .npi</span>
+            </div>
+            <div class="plugin-eco-title">Architecture Studio</div>
+            <div class="plugin-eco-desc">
+              Parametric multi-layer walls, automatic corner mitering, swing doors, casement windows, staircases, roof generators, annotative room badges &amp; automated area schedules.
+            </div>
+            <ul class="plugin-eco-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Multi-layer parametric walls with auto cavity miter</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Parametric doors &amp; windows with dynamic cutouts</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Automated room area takeoffs &amp; schedules</li>
+            </ul>
+            <div class="plugin-eco-cmds">
+              <span class="plugin-eco-cmd">WALL</span>
+              <span class="plugin-eco-cmd">AUTOWALL</span>
+              <span class="plugin-eco-cmd">DOOR</span>
+              <span class="plugin-eco-cmd">WINDOW</span>
+              <span class="plugin-eco-cmd">STAIR</span>
+              <span class="plugin-eco-cmd">ROOMTAG</span>
+            </div>
+          </div>
+          <div class="plugin-eco-actions">
+            <a href="./plugins/architecture-studio.npi" download="architecture-studio.npi" class="btn btn-ghost" style="flex:1; font-size:0.78rem; padding:8px 12px; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download .npi</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.78rem; padding:8px 12px;">Open CAD</a>
+          </div>
+        </div>
+
+        <!-- 2. Structural Studio -->
+        <div class="plugin-eco-card">
+          <div>
+            <div class="plugin-eco-header">
+              <div class="plugin-eco-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+              </div>
+              <span class="plugin-eco-badge official">Built-in &bull; .npi</span>
+            </div>
+            <div class="plugin-eco-title">Structural Studio</div>
+            <div class="plugin-eco-desc">
+              Parametric RC &amp; steel beams, columns, isolated/strip footings, roof trusses, structural reinforcement (rebar) detailing, and automated schedule takeoffs.
+            </div>
+            <ul class="plugin-eco-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Parametric framing beams &amp; column profiles</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Foundation footing matrices &amp; roof trusses</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Rebar detailing &amp; structural schedule export</li>
+            </ul>
+            <div class="plugin-eco-cmds">
+              <span class="plugin-eco-cmd">BEAM</span>
+              <span class="plugin-eco-cmd">COLUMN</span>
+              <span class="plugin-eco-cmd">FOOTING</span>
+              <span class="plugin-eco-cmd">TRUSS</span>
+              <span class="plugin-eco-cmd">REBAR</span>
+            </div>
+          </div>
+          <div class="plugin-eco-actions">
+            <a href="./plugins/structural-studio.npi" download="structural-studio.npi" class="btn btn-ghost" style="flex:1; font-size:0.78rem; padding:8px 12px; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download .npi</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.78rem; padding:8px 12px;">Open CAD</a>
+          </div>
+        </div>
+
+        <!-- 3. MEP Engineering Studio -->
+        <div class="plugin-eco-card">
+          <div>
+            <div class="plugin-eco-header">
+              <div class="plugin-eco-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16M12 4v16M8 8l8 8M16 8l-8 8"/></svg>
+              </div>
+              <span class="plugin-eco-badge official">Built-in &bull; .npi</span>
+            </div>
+            <div class="plugin-eco-title">MEP Engineering Studio</div>
+            <div class="plugin-eco-desc">
+              HVAC supply &amp; return duct runs with automated CFM sizing, NFPA fire sprinkler distribution grids, cold/hot water plumbing lines, and electrical distribution panels.
+            </div>
+            <ul class="plugin-eco-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Sized HVAC rectangular &amp; round ducting runs</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Automated NFPA sprinkler head coverage arrays</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Plumbing water distribution &amp; circuit boards</li>
+            </ul>
+            <div class="plugin-eco-cmds">
+              <span class="plugin-eco-cmd">DUCT</span>
+              <span class="plugin-eco-cmd">PIPE</span>
+              <span class="plugin-eco-cmd">SPRINKLER</span>
+              <span class="plugin-eco-cmd">ELECTRICALPANEL</span>
+            </div>
+          </div>
+          <div class="plugin-eco-actions">
+            <a href="./plugins/mep-engineering.npi" download="mep-engineering.npi" class="btn btn-ghost" style="flex:1; font-size:0.78rem; padding:8px 12px; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download .npi</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.78rem; padding:8px 12px;">Open CAD</a>
+          </div>
+        </div>
+
+        <!-- 4. Site & Landscape Studio -->
+        <div class="plugin-eco-card">
+          <div>
+            <div class="plugin-eco-header">
+              <div class="plugin-eco-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="10" r="7"/><path d="M12 17v5M9 22h6"/></svg>
+              </div>
+              <span class="plugin-eco-badge official">Built-in &bull; .npi</span>
+            </div>
+            <div class="plugin-eco-title">Site &amp; Landscape Studio</div>
+            <div class="plugin-eco-desc">
+              Plan-view architectural trees, planting zones, hardscape pathways, lot boundary survey studio with Metes &amp; Bounds input, and true north orientation arrows.
+            </div>
+            <ul class="plugin-eco-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Architectural vector trees with scalable canopies</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Lot Survey Studio (Bearing &amp; Distance input)</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> True architectural North arrows &amp; boundaries</li>
+            </ul>
+            <div class="plugin-eco-cmds">
+              <span class="plugin-eco-cmd">TREE</span>
+              <span class="plugin-eco-cmd">LOTSURVEY</span>
+              <span class="plugin-eco-cmd">NORTHARROW</span>
+            </div>
+          </div>
+          <div class="plugin-eco-actions">
+            <a href="./plugins/site-landscape.npi" download="site-landscape.npi" class="btn btn-ghost" style="flex:1; font-size:0.78rem; padding:8px 12px; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download .npi</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.78rem; padding:8px 12px;">Open CAD</a>
+          </div>
+        </div>
+
+        <!-- 5. Presenter & Portfolio Studio -->
+        <div class="plugin-eco-card">
+          <div>
+            <div class="plugin-eco-header">
+              <div class="plugin-eco-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+              <span class="plugin-eco-badge official">Built-in &bull; .npi</span>
+            </div>
+            <div class="plugin-eco-title">Presenter &amp; Portfolio Studio</div>
+            <div class="plugin-eco-desc">
+              Client presentation cards, pill badges, vector drop shadows, media asset tray, high-resolution renders, and portfolio board alignment on Paper Space layout sheets.
+            </div>
+            <ul class="plugin-eco-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Architectural card components &amp; title badges</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Media asset tray for client rendering attachments</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Presentation board layout grids &amp; drop shadows</li>
+            </ul>
+            <div class="plugin-eco-cmds">
+              <span class="plugin-eco-cmd">PRESENTER</span>
+              <span class="plugin-eco-cmd">MEDIATRAY</span>
+              <span class="plugin-eco-cmd">UPLOADMEDIA</span>
+            </div>
+          </div>
+          <div class="plugin-eco-actions">
+            <a href="./plugins/presenter-studio.npi" download="presenter-studio.npi" class="btn btn-ghost" style="flex:1; font-size:0.78rem; padding:8px 12px; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download .npi</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.78rem; padding:8px 12px;">Open CAD</a>
+          </div>
+        </div>
+
+        <!-- 6. AI Architecture Studio -->
+        <div class="plugin-eco-card">
+          <div>
+            <div class="plugin-eco-header">
+              <div class="plugin-eco-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/><path d="M19 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z"/></svg>
+              </div>
+              <span class="plugin-eco-badge official">Built-in &bull; .npi</span>
+            </div>
+            <div class="plugin-eco-title">AI Architecture Studio</div>
+            <div class="plugin-eco-desc">
+              Generative floor plan synthesizer, automated architectural dimension strings, automated room floor textures, and Model Context Protocol (MCP) JSON schema engine.
+            </div>
+            <ul class="plugin-eco-features">
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> 1-Click Generative floor plans (Bungalow, Villa, Urban)</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Automated exterior &amp; interior dimension strings</li>
+              <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg> Model Context Protocol (MCP) tool integration</li>
+            </ul>
+            <div class="plugin-eco-cmds">
+              <span class="plugin-eco-cmd">AISTUDIO</span>
+              <span class="plugin-eco-cmd">AUTODIM</span>
+              <span class="plugin-eco-cmd">AUTOFLOOR</span>
+              <span class="plugin-eco-cmd">MCPSCHEMA</span>
+            </div>
+          </div>
+          <div class="plugin-eco-actions">
+            <a href="./plugins/ai-architecture-studio.npi" download="ai-architecture-studio.npi" class="btn btn-ghost" style="flex:1; font-size:0.78rem; padding:8px 12px; gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download .npi</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.78rem; padding:8px 12px;">Open CAD</a>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Developer SDK & Contributor Box -->
+      <div class="plugin-dev-box">
+        <div>
+          <span class="section-eyebrow" style="color:var(--text-dim); margin-bottom:8px; display:inline-block;">DEVELOPER ECOSYSTEM &bull; OPEN EXTENSION SDK</span>
+          <h3 style="font-family:var(--font-heading); font-size:1.4rem; font-weight:700; color:var(--text-main); margin-bottom:12px;">
+            Build &amp; Distribute Community CAD Plugins
+          </h3>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.55; margin-bottom:18px;">
+            Arch2D is designed for contributors. Create specialized discipline studios, custom dimension calculators, structural verification checkers, or proprietary firm drafting tools using our lightweight <code style="font-family:var(--font-mono); color:var(--text-main); font-weight:600;">.npi</code> manifest and modern JavaScript API.
+          </p>
+          <div style="display:flex; flex-direction:column; gap:8px; margin-bottom:24px;">
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Zero build steps &mdash; package manifests directly as single-file <code style="font-family:var(--font-mono); color:var(--text-main);">.npi</code> bundles</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Inject custom Ribbon tabs, Left Rail panels &amp; interactive tool buttons</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Register AutoCAD-style shortcut commands via <code style="font-family:var(--font-mono); color:var(--text-main);">Plinth.registerCommand()</code></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-muted);">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--emerald)" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Full read/write geometry access to entities, layers &amp; vector transforms</span>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="./plugins/sample-starter-plugin.npi" download="sample-starter-plugin.npi" class="btn btn-primary" style="font-size:0.84rem; padding:9px 18px; gap:8px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Download Starter SDK (.npi)</span>
+            </a>
+            <a href="app.html" class="btn btn-subtle" style="font-size:0.84rem; padding:9px 16px;">
+              <span>Test Plugin in Web CAD</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Sample Code Manifest Preview -->
+        <div style="background:var(--bg-canvas); border:1px solid var(--border-subtle); border-radius:var(--radius-lg); padding:16px; font-family:var(--font-mono); font-size:0.74rem; color:#cbd5e1; overflow-x:auto; line-height:1.45;">
+          <div style="display:flex; align-items:center; justify-content:space-between; padding-bottom:10px; margin-bottom:10px; border-bottom:1px solid var(--border-subtle); color:var(--text-dim);">
+            <span>sample-starter-plugin.npi</span>
+            <span style="color:#38bdf8;">JSON &bull; Plinth API</span>
+          </div>
+          <pre style="margin:0; background:transparent; border:none; padding:0; color:inherit; font-family:inherit; font-size:inherit;"><code><span style="color:#94a3b8;">{</span>
+  <span style="color:#38bdf8;">"id"</span>: <span style="color:#a7f3d0;">"community-grid-helper"</span>,
+  <span style="color:#38bdf8;">"name"</span>: <span style="color:#a7f3d0;">"Community Grid Helper"</span>,
+  <span style="color:#38bdf8;">"version"</span>: <span style="color:#a7f3d0;">"1.0.0"</span>,
+  <span style="color:#38bdf8;">"primaryCmd"</span>: <span style="color:#fde047;">"GRIDMARK"</span>,
+  <span style="color:#38bdf8;">"commands"</span>: [
+    <span style="color:#94a3b8;">{</span> <span style="color:#38bdf8;">"name"</span>: <span style="color:#fde047;">"GRIDMARK"</span>, <span style="color:#38bdf8;">"description"</span>: <span style="color:#a7f3d0;">"Draw origin crosshair"</span> <span style="color:#94a3b8;">}</span>
+  ],
+  <span style="color:#38bdf8;">"tools"</span>: [
+    <span style="color:#94a3b8;">{</span> <span style="color:#38bdf8;">"name"</span>: <span style="color:#a7f3d0;">"Grid Mark"</span>, <span style="color:#38bdf8;">"cmdName"</span>: <span style="color:#fde047;">"GRIDMARK"</span> <span style="color:#94a3b8;">}</span>
+  ],
+  <span style="color:#38bdf8;">"code"</span>: <span style="color:#a7f3d0;">`Plinth.registerCommand('GRIDMARK', () => {
+    var line = { type: 'LINE', p1: {x:0, y:-100}, p2: {x:0, y:100} };
+    Plinth.addEntity(line);
+    Plinth.log('Grid marker created!');
+  });`</span>
+<span style="color:#94a3b8;">}</span></code></pre>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- SKETCHUP 3D BRIDGE LIVE DEMO SECTION                         -->
+  <!-- ============================================================ -->
+  <section class="bridge-section" id="sketchup-bridge">
+    <div class="container">
+      
+      <div style="text-align: center; margin-bottom: 32px;">
+        <span class="section-eyebrow">BIDIRECTIONAL 3D BRIDGE</span>
+        <h2 class="section-title">Arch2D Floor Plan ⇄ Trimble SketchUp 3D Solids</h2>
+        <p class="section-desc" style="margin-left: auto; margin-right: auto;">
+          Experience the round-trip workflow: turn 2D drafting into watertight 3D architectural massings, and slice complex 3D geometry back into clean 2D vector CAD drawings.
+        </p>
+
+        <!-- Direction Switcher Tabs -->
+        <div class="bridge-tabs">
+          <button class="bridge-tab-btn active" id="bTab_to3d" onclick="setBridgeDirection('to3d')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            2D Plan → 3D SketchUp Solids
+          </button>
+          <button class="bridge-tab-btn" id="bTab_to2d" onclick="setBridgeDirection('to2d')">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+            3D Model → 2D Vector Elevation Slicer
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Interactive Visualizer Stage -->
+      <div class="bridge-stage">
+        
+        <!-- Left: Interactive Canvas Visualization -->
+        <div class="bridge-canvas-panel">
+          <div class="bridge-canvas-header">
+            <span id="bridgeCanvasModeLabel">MODE: ARCH2D → SKETCHUP 3D SOLIDS</span>
+            <span id="bridgeCanvasStepLabel" style="color:var(--accent); font-weight:600;">STEP 1 OF 3</span>
+          </div>
+          <div class="bridge-canvas-wrap" id="bridgeCanvasContainer">
+            <canvas id="bridgeCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Right: Interactive Step Navigator & Workflow Notes -->
+        <div class="bridge-info-panel">
+          <div class="bridge-step-list" id="bridgeStepList">
+            <!-- Dynamically populated step items -->
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px;">
+            <a href="app.html" class="btn btn-sm btn-primary" style="flex:1;">
+              Test in Arch2D
+            </a>
+            <button class="btn btn-sm btn-subtle" onclick="advanceBridgeStep()" style="flex:1;">
+              Next Step →
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 4 Technical Advantages Callout Boxes -->
+      <div class="bridge-features-grid">
+        <div class="bridge-feature-box">
+          <div class="bridge-feature-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Watertight 3D Solids
+          </div>
+          <div class="bridge-feature-text">
+            Wall groups form manifold solids in SketchUp that pass Solid Inspector validation with zero split surface seams.
+          </div>
+        </div>
+
+        <div class="bridge-feature-box">
+          <div class="bridge-feature-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Hosted Sills &amp; Lintels
+          </div>
+          <div class="bridge-feature-text">
+            Openings calculate precise sill heights (0.00m doors, 0.90m windows) and header lintels automatically without Boolean tools.
+          </div>
+        </div>
+
+        <div class="bridge-feature-box">
+          <div class="bridge-feature-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Collinear Edge Merging
+          </div>
+          <div class="bridge-feature-text">
+            3D-to-2D slicing merges coplanar lines, eliminating overlapping segment artifacts and double strokes in vector PDF exports.
+          </div>
+        </div>
+
+        <div class="bridge-feature-box">
+          <div class="bridge-feature-title">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+            Native .rbz Plugin
+          </div>
+          <div class="bridge-feature-text">
+            Installs directly through SketchUp's Extension Manager in seconds with zero external runtime dependencies.
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- PERFORMANCE ENGINE                                           -->
+  <!-- ============================================================ -->
+  <section class="perf-section" id="engine">
+    <div class="container">
+      
+      <div style="text-align: center; margin-bottom: 40px;">
+        <span class="section-eyebrow">ENGINE PERFORMANCE</span>
+        <h2 class="section-title">Fast, responsive viewport interaction.</h2>
+        <p class="section-desc" style="margin-left: auto; margin-right: auto;">
+          Built on hardware-accelerated canvas rendering with spatial culling and raster caching to handle complex drawings with zero input lag.
+        </p>
+      </div>
+
+      <div class="perf-stats-grid">
+        <div class="perf-stat-box">
+          <div class="perf-stat-badge">BLIT TIME</div>
+          <div class="perf-stat-value">&lt;0.005<span>ms</span></div>
+          <div class="perf-stat-lbl">Per-viewport blit time via offscreen raster cache</div>
+        </div>
+        <div class="perf-stat-box">
+          <div class="perf-stat-badge">LATENCY</div>
+          <div class="perf-stat-value">&lt;16<span>ms</span></div>
+          <div class="perf-stat-lbl">Instant screen-refresh response during active pan and zoom</div>
+        </div>
+        <div class="perf-stat-box">
+          <div class="perf-stat-badge">CULLING</div>
+          <div class="perf-stat-value">85<span>%+</span></div>
+          <div class="perf-stat-lbl">Draw call reduction from hierarchical viewport culling</div>
+        </div>
+        <div class="perf-stat-box">
+          <div class="perf-stat-badge">OSNAP</div>
+          <div class="perf-stat-value">&lt;0.2<span>ms</span></div>
+          <div class="perf-stat-lbl">Real-time object snap query across thousands of entities</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- COMPARISON TABLE                                             -->
+  <!-- ============================================================ -->
+  <section class="comp-section">
+    <div class="container">
+      
+      <div style="text-align: center; margin-bottom: 36px;">
+        <span class="section-eyebrow">TECHNICAL COMPARISON</span>
+        <h2 class="section-title">How Arch2D compares to traditional CAD suites</h2>
+      </div>
+
+      <div class="comp-table-wrap">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th style="width:36%;">Capability</th>
+              <th class="highlight" style="width:32%;">Arch2D</th>
+              <th style="width:32%;">Legacy CAD (AutoCAD / MicroStation)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Installation &amp; Launch</strong></td>
+              <td class="highlight">Instant in browser (&lt;1s) or 60MB lightweight desktop app</td>
+              <td>10GB+ installer with long setup times</td>
+            </tr>
+            <tr>
+              <td><strong>Licensing</strong></td>
+              <td class="highlight">Free core drafting • Flat transparent Pro plans</td>
+              <td>$1,975 / year mandatory recurring subscription</td>
+            </tr>
+            <tr>
+              <td><strong>Cloud Workspaces</strong></td>
+              <td class="highlight">Real-time cloud workspace with multi-device access</td>
+              <td>Manual local file management or network drive locks</td>
+            </tr>
+            <tr>
+              <td><strong>Architectural Tools</strong></td>
+              <td class="highlight">Built-in parametric walls, hosted openings, and rebar detailing</td>
+              <td>Requires expensive third-party plugins or vertical suites</td>
+            </tr>
+            <tr>
+              <td><strong>Modular Discipline Studios</strong></td>
+              <td class="highlight">Built-in &amp; installable .npi plugins (Architecture, Structural, MEP, Site, Presenter, AI)</td>
+              <td>Requires expensive third-party vertical software bundles</td>
+            </tr>
+            <tr>
+              <td><strong>Vector PDF Output</strong></td>
+              <td class="highlight">Mathematical 1:1 vector PDF export without raster degradation</td>
+              <td>Requires external virtual print drivers</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- PRICING SECTION                                              -->
+  <!-- ============================================================ -->
+  <section class="pricing-section" id="pricing">
+    <div class="container">
+      
+      <div style="text-align: center; margin-bottom: 40px;">
+        <span class="section-eyebrow">PLANS &amp; PRICING</span>
+        <h2 class="section-title">Simple, transparent pricing for every stage.</h2>
+        <p class="section-desc" style="margin-left: auto; margin-right: auto;">
+          Draft on unlimited local drawings for free, or upgrade to Pro when you need cloud workspaces, automated drafting assistance, and specialized discipline studios.
+        </p>
+      </div>
+
+      <div class="pricing-grid">
+        
+        <!-- Starter (Free Forever) -->
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-tier-name">Starter</div>
+            <div class="pricing-tier-desc">Essential 2D CAD drafting for individual architects, students, and drafters.</div>
+            <div class="pricing-amount">$0 <span>/ month</span></div>
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Unlimited local 2D CAD drawings
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                AutoCAD DXF import &amp; export
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Parametric tools (Walls, Doors, Windows, Stairs)
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Multi-page paper space layouts &amp; PDF export
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Up to 3 active cloud projects
+              </li>
+            </ul>
+          </div>
+          <a href="app.html" class="btn btn-primary" style="width: 100%;">Launch Free Workspace</a>
+        </div>
+
+        <!-- Studio Pro (Most Popular) -->
+        <div class="pricing-card featured">
+          <div class="pricing-badge">Most Popular</div>
+          <div>
+            <div class="pricing-tier-name">Studio Pro</div>
+            <div class="pricing-tier-desc">For practitioners and studios who require unlimited cloud storage and advanced drafting studios.</div>
+            <div class="pricing-amount">$19 <span>/ month</span></div>
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Everything in Starter
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Unlimited cloud projects &amp; multi-device sync
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                AI Assisted 3-Sheet Drawing Package Studio
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                AI Raster-to-Vector CAD Block Studio
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Trimble SketchUp 3D Bridge (.rbz included)
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Complete Structural &amp; Building Systems Suite
+              </li>
+            </ul>
+          </div>
+          <a href="app.html" class="btn btn-accent" style="width: 100%;">Launch Arch2D</a>
+        </div>
+
+        <!-- Team / Enterprise -->
+        <div class="pricing-card">
+          <div>
+            <div class="pricing-tier-name">Team &amp; Practice</div>
+            <div class="pricing-tier-desc">For design practices requiring shared asset libraries and team collaboration.</div>
+            <div class="pricing-amount">$49 <span>/ seat / mo</span></div>
+            <ul class="pricing-features">
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Everything in Studio Pro
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Shared office drawing repositories
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Standardized office layer presets &amp; title blocks
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Role-based permissions &amp; workspace management
+              </li>
+              <li class="pricing-feature">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+                Dedicated priority support &amp; SLA
+              </li>
+            </ul>
+          </div>
+          <a href="#about" class="btn btn-ghost" style="width: 100%;">Contact Sales</a>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- LATEST RELEASES & CHANGELOG HUB                              -->
+  <!-- ============================================================ -->
+  <section class="changelog-section" id="releases">
+    <div class="container">
+      
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 30px; flex-wrap: wrap; gap: 14px;">
+        <div>
+          <span class="section-eyebrow">RELEASE NOTES</span>
+          <h2 class="section-title" style="margin-bottom: 0;">Latest Updates &amp; Improvements</h2>
+        </div>
+        <button class="btn btn-subtle" onclick="openChangelogModal()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          View Full Release History (v0.1.0-beta.1 → beta.32)
+        </button>
+      </div>
+
+      <!-- Latest Hero Release Card: beta.32 -->
+      <div class="release-hero-card">
+        <div class="release-meta-row">
+          <span class="release-tag-pill">LATEST RELEASE</span>
+          <span class="release-date">Version 0.1.0-beta.32 • 3 September 2026</span>
+        </div>
+        <h3 class="release-hero-title">
+          Cadastral Lot Survey Studio, 3-Way Block Orthographics, Smart Fill Engine &amp; Wireframe Room Tag Architecture
+        </h3>
+        <p style="color:var(--text-muted); font-size:0.9rem; line-height:1.6; margin-bottom:16px;">
+          Major architectural milestone introducing <strong>Interactive Canvas Lot Boundary Sketching</strong> (<code>LOTSKETCH</code>) with automated loop closure and cadastral precision analysis, <strong>1-Click Polyline to Survey Lot Conversion</strong> (<code>POLY2LOT</code>), <strong>Block Editor 3-Way Orthographic Multi-View</strong> (synchronized Plan, Front Elevation, and Side Profile with automated projection linework), <strong>Dual-Panel Smart Fill Engine</strong> with live WYSIWYG canvas color streaming across Quick Properties and the Inspector, and <strong>Clean Wireframe Room Tag Architecture</strong> with non-blocking interior ray-casting containment.
+        </p>
+
+        <div class="release-highlights-grid">
+          <div class="release-highlight-item">
+            <div class="release-highlight-title">Interactive Lot Survey Studio</div>
+            <div class="release-highlight-text">Direct on-canvas traverse sketching (<code>LOTSKETCH</code>) and 1-click conversion of polylines (<code>POLY2LOT</code>) with automatic quadrant bearings, Bowditch closing error validation, and Shoelace area.</div>
+          </div>
+          <div class="release-highlight-item">
+            <div class="release-highlight-title">3-Way Block Orthographics</div>
+            <div class="release-highlight-text">Standard Third-Angle orthographic projection in the Block Editor with live Top Plan, Front Elevation, and Side Profile editing, auto-projected linework, and datum level markers.</div>
+          </div>
+          <div class="release-highlight-item">
+            <div class="release-highlight-title">Dual-Panel Smart Fill Engine</div>
+            <div class="release-highlight-text">Seamless bidirectional fill controls across Quick Properties and Properties Inspector, with instant canvas streaming on color pickers, boundary toggles, and multi-entity batch styling.</div>
+          </div>
+          <div class="release-highlight-item">
+            <div class="release-highlight-title">Wireframe Room Tags &amp; Wall Stretch</div>
+            <div class="release-highlight-text">Transparent room tag badges with point-in-polygon raycasting, orthogonal wall corner stretch preservation, and dynamic opening clearance snapping guidelines.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- ABOUT THE ARCHITECT & ROADMAP                                -->
+  <!-- ============================================================ -->
+  <section class="about-section" id="about">
+    <div class="container">
+      
+      <div class="about-grid">
+        
+        <!-- About Story & Mission -->
+        <div class="about-card">
+          <h3>About Arch2D</h3>
+          <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.65; margin-bottom:14px;">
+            <strong>David Paul Sales</strong> — Architect &amp; Software Developer based in the Philippines.
+          </p>
+          <p style="color:var(--text-muted); font-size:0.88rem; line-height:1.65; margin-bottom:20px;">
+            "As a practicing architect, I designed Arch2D to provide a fast, reliable, and accessible drafting environment built specifically for the architectural profession. Our free starter tier ensures students and independent designers have access to professional tools, while our Pro plans support ongoing development of specialized tools."
+          </p>
+
+          <h3 style="margin-top:24px;">Submit Feedback &amp; Feature Requests</h3>
+          <p style="color:var(--text-muted); font-size:0.82rem; margin-bottom:12px;">
+            Feedback directly guides each release. Your suggestions and bug reports are sent directly to the development inbox.
+          </p>
+
+          <!-- Direct Feedback Form -->
+          <form action="https://formsubmit.co/dsalesarchitect@gmail.com" method="POST" class="feedback-form">
+            <input type="hidden" name="_captcha" value="false">
+            <input type="hidden" name="_next" value="https://dsa-cad.dsalesarchitect.workers.dev/">
+            <input type="email" name="email" placeholder="Your Email Address" required class="form-control">
+            <textarea name="message" placeholder="Describe a feature request, suggestion, or bug report..." required class="form-control"></textarea>
+            <button type="submit" class="btn btn-accent" style="align-self:flex-start;">
+              Send Feedback
+            </button>
+          </form>
+        </div>
+
+        <!-- 2026-2027 Roadmap -->
+        <div class="about-card">
+          <h3>Development Roadmap</h3>
+          <ul class="roadmap-list">
+            <li class="roadmap-item completed">
+              <strong>Phase 1 — Core Drafting Engine:</strong> Hardware-accelerated canvas, precision object snaps, layer presets, and DXF serializer.
+            </li>
+            <li class="roadmap-item completed">
+              <strong>Phase 2 — Vector PDF &amp; Graphic Standards:</strong> 1:1 jsPDF exporter, CTB plot styles, and Ramsey/Sleeper door geometries.
+            </li>
+            <li class="roadmap-item completed">
+              <strong>Phase 3 — Parametric Stairs &amp; Asset Catalog:</strong> Straight, L-shape, and U-shape stair tools with Blondel comfort validation and 500+ vector blocks.
+            </li>
+            <li class="roadmap-item completed">
+              <strong>Phase 4 — AI Assisted Studios:</strong> Coordinated 3-sheet drawing generation (A-101/A-102/A-103) and raster-to-vector CAD block conversion.
+            </li>
+            <li class="roadmap-item completed">
+              <strong>Phase 5 — Structural &amp; MEP Detailing:</strong> Reinforced concrete beam and column sections, strip footings, pipe routing, and ANSI/IEC electrical symbols.
+            </li>
+            <li class="roadmap-item completed">
+              <strong>Phase 6 — Trimble SketchUp 3D Bridge:</strong> Watertight 3D solid wall generation and 2D vector elevation slicing (.rbz extension package).
+            </li>
+            <li class="roadmap-item">
+              <strong>Phase 7 (In Progress) — Multi-Story Level Coordination:</strong> Floor-to-floor level datum synchronization and multi-sheet viewport integration.
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============================================================ -->
+  <!-- FOOTER                                                       -->
+  <!-- ============================================================ -->
+  <footer class="landing-footer">
+    <div class="container">
+      
+      <div class="footer-grid">
+        <div>
+          <div class="brand-group" style="margin-bottom: 12px;">
+            <div class="brand-title" style="font-size:1.15rem;">Arch <span>2D</span></div>
+          </div>
+          <p style="color:var(--text-dim); font-size:0.82rem; line-height:1.55; max-width:300px;">
+            Precision 2D architectural CAD and BIM documentation software for architects, engineers, and designers.
+          </p>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Product</div>
+          <ul class="footer-links">
+            <li><a href="app.html">Launch Application</a></li>
+            <li><a href="app.html?mode=demo">Interactive Demo</a></li>
+            <li><a href="#features">Architectural Tools</a></li>
+            <li><a href="#engine">Engine Performance</a></li>
+            <li><a href="javascript:void(0)" onclick="openChangelogModal()">Release History</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Workspace</div>
+          <ul class="footer-links">
+            <li><a href="app.html">Launch Arch2D</a></li>
+            <li><a href="#features">CAD Tools</a></li>
+            <li><a href="#plugins">Plugins</a></li>
+            <li><a href="#pricing">Plans &amp; Pricing</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Support</div>
+          <ul class="footer-links">
+            <li><a href="#about">Submit Feedback</a></li>
+            <li><a href="#about">Development Roadmap</a></li>
+            <li><a href="#engine">Security &amp; Performance</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>&copy; 2026 Arch2D. All Rights Reserved.</div>
+        <div style="font-family:var(--font-mono); font-size:0.72rem;">Build v0.1.0-beta.26 (2026-08-29)</div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ============================================================ -->
+  <!-- FULL RELEASE CHANGELOG MODAL                                 -->
+  <!-- ============================================================ -->
+  <div class="modal-overlay" id="changelogModal" onclick="if(event.target===this) closeChangelogModal()">
+    <div class="modal-window">
+      
+      <div class="modal-header">
+        <div>
+          <div class="modal-title">Release History &amp; Changelog</div>
+          <div style="color:var(--text-dim); font-size:0.82rem; font-family:var(--font-mono); margin-top:2px;">
+            Version development history for Arch2D
+          </div>
+        </div>
+        <button class="modal-close-btn" onclick="closeChangelogModal()" aria-label="Close modal">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-filter-row">
+        <select class="modal-select" id="modalVersionFilter" onchange="filterModalReleases(this.value)">
+          <option value="all">All Releases (beta.1 – beta.33)</option>
+          <option value="beta-33">v0.1.0-beta.33 (4 Sep 2026)</option>
+          <option value="beta-32">v0.1.0-beta.32 (3 Sep 2026)</option>
+          <option value="beta-26">v0.1.0-beta.26 (29 Aug 2026)</option>
+          <option value="beta-25">v0.1.0-beta.25 (28 Aug 2026)</option>
+          <option value="beta-24">v0.1.0-beta.24 (26 Aug 2026)</option>
+          <option value="beta-23">v0.1.0-beta.23 (25 Aug 2026)</option>
+          <option value="beta-22">v0.1.0-beta.22 (25 Aug 2026)</option>
+          <option value="beta-21">v0.1.0-beta.21 (24 Aug 2026)</option>
+          <option value="beta-20">v0.1.0-beta.20 (24 Aug 2026)</option>
+          <option value="beta-19">v0.1.0-beta.19 (24 Aug 2026)</option>
+          <option value="beta-18">v0.1.0-beta.18 (22 Aug 2026)</option>
+          <option value="beta-17">v0.1.0-beta.17 (21 Aug 2026)</option>
+          <option value="beta-16">v0.1.0-beta.16 (21 Aug 2026)</option>
+          <option value="beta-15">v0.1.0-beta.15 (20 Aug 2026)</option>
+          <option value="beta-14">v0.1.0-beta.14 (19 Aug 2026)</option>
+          <option value="beta-13">v0.1.0-beta.13 (19 Aug 2026)</option>
+          <option value="beta-12">v0.1.0-beta.12 (18 Aug 2026)</option>
+          <option value="beta-11">v0.1.0-beta.11 (22 Aug 2026)</option>
+          <option value="beta-10">v0.1.0-beta.10 (22 Aug 2026)</option>
+          <option value="beta-9">v0.1.0-beta.9 (16 Aug 2026)</option>
+          <option value="beta-8">v0.1.0-beta.8 (16 Aug 2026)</option>
+          <option value="beta-7">v0.1.0-beta.7 (15 Aug 2026)</option>
+          <option value="beta-6">v0.1.0-beta.6 (15 Aug 2026)</option>
+          <option value="beta-5">v0.1.0-beta.5 (15 Aug 2026)</option>
+          <option value="beta-2">v0.1.0-beta.2 (7 Aug 2026)</option>
+          <option value="beta-1">v0.1.0-beta.1 (1 Aug 2026)</option>
+        </select>
+        <button class="btn btn-sm btn-subtle" onclick="expandAllModalCards(true)">Expand All</button>
+        <button class="btn btn-sm btn-subtle" onclick="expandAllModalCards(false)">Collapse All</button>
+      </div>
+
+      <div id="modalReleaseList" style="max-height: 540px; overflow-y: auto; padding-right: 4px;">
+        
+        <!-- v0.1.0-beta.33 -->
+        <div class="accordion-card" id="m-release-beta-33">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-33')">
+            <div>
+              <span class="release-tag-pill" style="margin-right:8px;">LATEST</span>
+              <strong style="color:var(--text-main);">v0.1.0-beta.33</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">4 Sep 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Precision 2D Architectural Icon Redesign, Zero-Delay Spatial Engine, Instant &lt;10ms Catalog &amp; Dynamic Stretch ATTDEF Block Editor</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">1. Precision 2D Architectural CAD Vector Icon System</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Enlarged Touch Targets &amp; Crisp Vectors:</strong> Increased dock tool buttons to 40px tactile height and enlarged SVG icons to 22×22px with precision 1.8 stroke geometry for effortless tool picking.</li>
+                <li><strong>Pure Monochrome Architectural Linework:</strong> Replaced all colored strokes with dynamic theme-adaptive <code>currentColor</code> geometry across Architectural, Structural, MEP, and Site disciplines.</li>
+                <li><strong>Precision Discipline Icons:</strong> Upgraded Window (sashes &amp; meeting mullion), Grid (datum bubble &amp; axis line), Ceiling (2×2 RCP grid with diffuser), Kitchen (sink &amp; cooktop plan), Floor Level Datum Tag (datum dart &amp; shelf), Elevation Targets, 4-Way Interior Elevation, and Section Cutting Plane line.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">2. ⚡ Zero-Delay Drawing &amp; Incremental Spatial Index Engine</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Eliminated Full R-Tree Rebuilds:</strong> Removed synchronous spatial reload triggers during drawing operations. Additions, deletions, and copy commands now perform instant $O(\log N)$ incremental tree mutations.</li>
+                <li><strong>Zero-Hitch Entity Deletion &amp; Copy:</strong> Synchronized entity array references across <code>deleteSelected()</code> and <code>handleCopy()</code>, eliminating canvas hitching and layout delays.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">3. Instant Startup &amp; Chunked Catalog Architecture (&lt;10ms)</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Vector Thumbnail Caching:</strong> Pre-rendered 2D block thumbnails are cached in memory (<code>_thumbLight</code>, <code>_thumbDark</code>) for instantaneous <code>drawImage()</code> rendering.</li>
+                <li><strong>Non-Blocking Idle Batches:</strong> First 24 visible cards render synchronously while remaining offscreen library assets stream smoothly in 16-item <code>requestIdleCallback</code> batches with cancellation tokens.</li>
+              </ul>
+            </div>
+
+            <div>
+              <strong style="color:var(--text-main); font-size:0.92rem;">4. Minimal Block Editor HUD, ATTDEF Attributes &amp; Dynamic Stretch</strong>
+              <ul style="margin:4px 0 4px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>32px Architectural Block Editor HUD:</strong> Clean floating toolbar with direct access to <code>+ Attribute</code>, <code>+ Stretch</code>, view projection switchers, <code>BSAVE</code>, and <code>BCLOSE</code>.</li>
+                <li><strong>Parametric Text Attributes (<code>ATTDEF</code>):</strong> Define block attributes with custom tags, prompts, and default values; customized per-instance directly from the Properties Inspector.</li>
+                <li><strong>Dynamic Stretch Parameters:</strong> Interactive cyan stretch arrow grips in Model Space for dynamic X/Y parametric block scaling.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.32 -->
+        <div class="accordion-card collapsed" id="m-release-beta-32">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-32')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.32</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">3 Sep 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Cadastral Lot Survey Studio, 3-Way Block Orthographics, Smart Fill Engine &amp; Wireframe Room Tag Architecture</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">1. Cadastral Lot Survey Studio &amp; Linework Conversion</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Interactive Canvas Traverse Sketching (<code>LOTSKETCH</code>):</strong> Click-to-place boundary corner vertices with live rubber-banding linework, corner benchmark tags (<code>TP-1</code>, <code>TP-2</code>), corner undo (<code>U</code>), and automatic polygon closing on start point proximity or <code>C</code> key.</li>
+                <li><strong>1-Click Polyline to Lot Conversion (<code>POLY2LOT</code>):</strong> Instant associative conversion of closed polylines or polygons into legal survey boundaries with quadrant bearings (e.g., <code>N 45° 30' E</code>), true boundary lengths, and Shoelace area.</li>
+                <li><strong>Traverse Misclosure &amp; Precision Ratio Calculator:</strong> Automated Bowditch closing error validation with real-time HUD status badges (<code>EXACT LOOP</code>, <code>PASSED (1:10,000+)</code>, <code>ACCEPTABLE (1:5,000+)</code>).</li>
+                <li><strong>Studio Ribbon &amp; Dock Integration:</strong> Direct access triggers in Site Ribbon and Left Tool Dock for rapid land subdivision planning.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">2. Block Editor 3-Way Architectural Orthographic Multi-View</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Third-Angle Orthographic Projection:</strong> Unified canvas layout arranging Top Plan, Front Elevation, and Side Profile with coordinate partition tracking and automatic view re-projection on save.</li>
+                <li><strong>Auto-Project Elevation Generator:</strong> Automatically derives front carcass, countertop, plinth toe-kick, and internal vertical dividers directly from 2D plan linework.</li>
+                <li><strong>Architectural Datums &amp; Miter Rays:</strong> On-canvas visual datum guides including ground baseline at <code>±0.00 FFL</code>, top markers, and 45° projection miter lines.</li>
+                <li><strong>Single-Click View Switcher HUD:</strong> Floating HUD to toggle instantaneously between isolated views and synchronized 3-way multi-view.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">3. Dual-Panel Smart Fill Engine &amp; Live Canvas Streaming</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Bidirectional Synchronization:</strong> Instant two-way synchronization between the floating Quick Properties HUD and the right Properties Inspector for solid fills, hatch patterns, scale, angle, and opacity.</li>
+                <li><strong>Live Canvas Color Streaming:</strong> Real-time WYSIWYG updates via <code>oninput</code> events for solid colors, hatch strokes, and background washes while dragging color pickers.</li>
+                <li><strong>Multi-Entity Batch Styling:</strong> Simultaneous fill editing across multiple selected rectangles, circles, ellipses, polygons, and closed polylines.</li>
+                <li><strong>Boundary Outline &amp; Visibility Preservation:</strong> Guarantees perimeter boundaries remain crisp and visible (<code>showOutline = true</code>) when toggling fills on newly drafted shapes.</li>
+                <li><strong>Floating HUD Dropdown Unclipping:</strong> Unclipped dropdown menus inside Quick Properties for complete architectural pattern visibility.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">4. Clean Wireframe Room Tag Architecture &amp; Wall Stretch Preservation</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Architectural Wireframe Default:</strong> Transparent fills (<code>fillColor: none</code>) and hidden perimeter boundaries by default, preventing room tags from blocking floor plan linework.</li>
+                <li><strong>Interior Point-in-Polygon Raycasting:</strong> Direct room selection and boundary detection anywhere within room interior spaces without requiring visible color washes.</li>
+                <li><strong>Orthogonal Wall Stretch Preservation:</strong> Stretching wall endpoint grips maintains strict 90° mitered corner joins with perpendicular walls, preventing skewed room geometry.</li>
+                <li><strong>Dynamic Opening Clearance Guidelines:</strong> Real-time perpendicular tracking, distance cues, and clearance dimension badges when placing doors and windows.</li>
+              </ul>
+            </div>
+
+            <div>
+              <strong style="color:var(--text-main); font-size:0.92rem;">5. Core Tool Modernization &amp; Export Parity</strong>
+              <ul style="margin:4px 0 4px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Explode Tool Decomposition:</strong> Full decomposition of blocks, polylines, hatches, dimensions, and walls into constituent primitive vectors.</li>
+                <li><strong>DOM Annotation Presets:</strong> Text and Multileader style presets directly bound to DOM inputs for unified scale.</li>
+                <li><strong>Linetype Viewport &amp; PDF Parity:</strong> Exact millimeter dash-space scaling across model space, layout sheet viewports, and vector PDF exports.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.26 -->
+        <div class="accordion-card collapsed" id="m-release-beta-26">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-26')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.26</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">29 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">6-Layer Hardware Performance Engine, Pattern Tile Batching, Precision Wall Snapping, PDF Vector Masking &amp; UI Optimization</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">1. ⚡ 6-Layer Hardware Performance &amp; Texture Tile Batching Architecture</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>GPU Texture Tile Batching Engine (<code>PatternTileEngine</code>):</strong> Pre-renders parametric floor textures (parquet, 45° herringbone, staggered running bond tiles, concrete stippling, and wood plank grain lines) into offscreen tile buffers cached in a global LRU texture map (<code>_tileCache</code>).</li>
+                <li><strong>Matrix Repeat Fill (<code>ctx.createPattern</code>):</strong> Replaces CPU-heavy mathematical per-line stroke generation with instant GPU hardware matrix pattern fills, cutting canvas draw cycle overhead by over <strong>80%</strong>.</li>
+                <li><strong>Spatial Viewport Frustum Culling:</strong> Evaluates bounding boxes (<code>e.getBounds()</code>) against active camera frustum coordinates (<code>visibleWorldBounds</code>), skipping strokes and text for geometry outside the screen during real-time pan/zoom passes.</li>
+                <li><strong>Zero-Lag Idle Render Loop:</strong> Removed synchronous <code>localStorage</code> reads, continuous state deserialization, and DOM query layout thrashing from <code>renderFrame()</code> to maintain locked 60 FPS viewport navigation.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">2. 📐 Precision Wall Edge &amp; Corner Vertex Snapping System</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>14-Point Magnetic Wall Snapping:</strong> Upgraded <code>SnapSystem.getEntitySnaps()</code> and <code>getSegmentsForEntity()</code> for all <code>WALL</code> entities to generate magnetic snap locks on:
+                  <ul style="margin:2px 0 4px 0; padding-left:18px;">
+                    <li>4 Outer and Inner Wall Face Corners (<code>c1 = p1 + norm</code>, <code>c2 = p2 + norm</code>, <code>c3 = p1 - norm</code>, <code>c4 = p2 - norm</code>)</li>
+                    <li>4 Wall Face &amp; Endcap Midpoint Vertices</li>
+                    <li>Both Exterior &amp; Interior Face Line Edges (for Nearest and Perpendicular alignment)</li>
+                  </ul>
+                </li>
+                <li><strong>Seamless Area &amp; Finish Alignment:</strong> Allows manual floor outline drawing, room boundary tracing, and dimensions to snap directly to inner and outer wall faces.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">3. 📊 Sub-Millimeter Room &amp; Floor Area Computation Engine</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>High-Precision Boundary Discovery:</strong> Upgraded <code>detectRoomBoundary(clickPt)</code> to compute exact mathematical intersections between boundary wall faces, generating sharp vertices along the inner perimeter.</li>
+                <li><strong>Reduced Simplification Tolerance:</strong> Lowered point de-duplication distance from $10\text{mm}$ down to $1.0\text{mm}$ and Ramer-Douglas-Peucker polygon simplification from $35\text{mm}$ down to $5.0\text{mm}$, eliminating corner rounding and vertex clipping on jogs, alcoves, and wall miters.</li>
+                <li><strong>Exact Shoelace Floor Area Calculation:</strong> Uses Green's Theorem directly on snapped perimeter vertices for $100\%$ exact floor area computation formatted to $0.01\text{ m}^2$ / $0.01\text{ sq ft}$.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">4. 📄 Native PDF Vector Exporter Opening Masking &amp; Line-Clipping</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Pre-Indexed Wall Opening Cache:</strong> <code>exportNativePDF()</code> now pre-populates wall-opening spatial indices (<code>_openingsByWallId</code>) prior to vector rendering.</li>
+                <li><strong>Clean Wall Boundary Cuts:</strong> Wall boundary lines are automatically sliced and masked around door swings and window glass frames, preventing solid wall strokes from traversing across opening apertures in printed PDF sheets.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">5. 💾 Zero-Duplication DXF Serialization &amp; Offset Duplicate Tool</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Fixed DXF Reopen Duplication:</strong> Eliminated redundant custom entity push loops in <code>loadDXFContent()</code> so closing and reopening drawings restores the exact 1:1 entity count with 0 overlaid duplicate objects.</li>
+                <li><strong>Guaranteed $+500\text{mm}$ Duplicate Offset:</strong> Upgraded <code>duplicateSelected()</code> (<code>Ctrl+D</code>) to evaluate bounding box centroids and apply an instant $+500\text{mm}$ offset, eliminating in-place overlapping duplicates.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">6. 🛡️ Strict Wall-Opening Hosting &amp; Elimination of Phantom Cuts</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Removed Unbounded Spatial Fallbacks:</strong> Eliminated coordinate projection fallbacks that caused doors and windows to project cuts onto unrelated perimeter walls.</li>
+                <li><strong>Strict Host Wall Binding:</strong> Openings are strictly bound to their assigned host wall (<code>e.wallId == this.id</code>), ensuring non-hosted walls remain 100% solid and continuous.</li>
+              </ul>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <strong style="color:var(--text-main); font-size:0.92rem;">7. 🖥️ Responsive 3-Column Home Workspace &amp; Offline Fallback</strong>
+              <ul style="margin:4px 0 10px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Graceful Offline Local Fallback:</strong> <code>CloudManager.renderUserProjects()</code> automatically invokes <code>renderRecentFiles()</code> when unauthenticated or offline, seamlessly presenting local CAD drawings and templates.</li>
+                <li><strong>Full-Width Fluid Dashboard:</strong> Added <code>min-width: 0</code> constraints to <code>.home-main-area</code>, eliminating right-hand blank voids across all viewport resolutions.</li>
+              </ul>
+            </div>
+
+            <div>
+              <strong style="color:var(--text-main); font-size:0.92rem;">8. 📍 Left Header Quick Access Toolbar &amp; High-Hit-Area Window Controls</strong>
+              <ul style="margin:4px 0 4px 0; padding-left:20px; font-size:0.84rem; line-height:1.6; color:var(--text-muted);">
+                <li><strong>Left Titlebar Quick Access:</strong> Relocated File Menu, Quick Save (<code>Ctrl+S</code>), Print / Export PDF (<code>Ctrl+P</code>), and Help dropdowns adjacent to the Arch2D logo.</li>
+                <li><strong>Expanded Hit-Area Window Controls:</strong> Upgraded window buttons to generous $48\times38\text{px}$ targets with crisp $12\times12$ vector SVG icons and dual Electron IPC / Web fullscreen support.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.25 -->
+        <div class="accordion-card collapsed" id="m-release-beta-25">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-25')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.25</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">28 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Site (Landscape &amp; Survey) Suite, Minimal Iconography, Standardized Layout Typography &amp; Zero-Lag Performance</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Introduces a complete Site suite including Landscape Architecture surfaces (sidewalks, pathwalks, hardscapes, softscapes with CAD hatch patterns and edging lines), botanical tree symbols, plant clusters, and Land Survey &amp; Platting (Lot Survey Studio, quadrant bearings, Shoelace lot area/perimeter calculation, closing error, precision ratios, north symbols, and bearing schedule tables). Also brings left-rail vertical discipline tabs, high-clarity minimal vector iconography, standardized layout typography, and elimination of idle rendering layout thrashing for silky-smooth 60 FPS drafting.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.24 -->
+        <div class="accordion-card collapsed" id="m-release-beta-24">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-24')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.24</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">26 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">3-Column Workspace Dashboard, Inline Renaming &amp; Floor Plan Thumbnails</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Redesigns the home workspace into a 3-column architectural dashboard featuring navigation filters (My Models, Pinned, Archive), templates hub, real-time search, double-click inline project renaming with automatic minor revision increments (v1.0 to v1.1), vector floor plan thumbnails, file metadata tags, instantaneous theme switching, and keyboard fullscreen locking.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.23 -->
+        <div class="accordion-card collapsed" id="m-release-beta-23">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-23')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.23</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">25 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Title Block Typography, Bold/Regular Print Parity &amp; PC Custom Fonts</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Standardizes Title Blocks with clean typography, bold and regular weight parity across vector PDF and print exports, local system font detector and preset manager suite, type-safe Select Similar layer isolation, and Level Head datum layout-to-PDF millimeter parity.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.22 -->
+        <div class="accordion-card collapsed" id="m-release-beta-22">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-22')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.22</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">25 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Standard Title Block Suite &amp; Dynamic Sheet Contents Discovery</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Standard Architectural Title Block layouts across horizontal banners and vertical sidebars, dynamic Sheet Contents engine indexing viewport titles from paper space in real time, and compact keynote callouts.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.21 -->
+        <div class="accordion-card collapsed" id="m-release-beta-21">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-21')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.21</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">24 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Structural Rebar Sections, Strip Footings &amp; Building Systems</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Continuous linear wall strip footings, pipe routing fittings (45° wyes, sanitary wyes, crosses), dual-standard electrical symbols (18 ANSI + 11 UK/IEC devices), RC rebar detailing with 135° seismic hooks, and structural schedule tables with background wipeouts.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.20 -->
+        <div class="accordion-card collapsed" id="m-release-beta-20">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-20')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.20</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">24 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">AI Drawing Package Synthesis &amp; Image-to-Vector Block Studio</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>AI Image-to-Vector CAD Block Studio with analytical corner fillets, AI 3-Sheet Drawing Package generator (A-101 Site, A-102 Floor Plan, A-103 Elevations), in-wall pocket doors, and multi-panel sliding doors.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.19 -->
+        <div class="accordion-card collapsed" id="m-release-beta-19">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-19')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.19</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">24 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Catmull-Rom Spline Engine &amp; Universal OSNAP Optimization</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Parametric Catmull-Rom to Cubic Bézier spline engine with smooth vector export, universal object snap expansion across closed geometry, and hosted opening serialization fixes.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.18 -->
+        <div class="accordion-card collapsed" id="m-release-beta-18">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-18')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.18</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">22 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Curved Wall Geometry &amp; Ear-Clipping Triangulation</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Parametric Arc, Circle, Rectangle, and Polygon wall generators with composite assembly layers, concave Ear-Clipping triangulation for vector PDF export, and multi-level datums.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.10 -->
+        <div class="accordion-card collapsed" id="m-release-beta-10">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-10')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.10</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">22 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Solar Wall Sciagraphy &amp; Floor Texture Finishes</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Solar wall cast shadow generation with ambient edge diffusion, procedural floor textures, and 10-layer drawing depth stack.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.6 -->
+        <div class="accordion-card collapsed" id="m-release-beta-6">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-6')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.6</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">15 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Parametric Stair Generator &amp; Vector Block Catalog</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Straight, L-Shape, and U-Shape stairs with Blondel comfort validation, and curated 500+ architectural vector block catalog with background wipeout masks.</p>
+          </div>
+        </div>
+
+        <!-- v0.1.0-beta.1 -->
+        <div class="accordion-card collapsed" id="m-release-beta-1">
+          <div class="accordion-header" onclick="toggleModalCard('m-release-beta-1')">
+            <div>
+              <strong style="color:var(--text-main);">v0.1.0-beta.1</strong>
+              <span style="color:var(--text-dim); margin-left:8px; font-size:0.78rem;">1 Aug 2026</span>
+              <div style="color:var(--text-muted); font-size:0.84rem; margin-top:2px;">Initial Public Beta Release</div>
+            </div>
+            <div class="accordion-chevron">▼</div>
+          </div>
+          <div class="accordion-body">
+            <p>Initial release featuring hardware-accelerated 2D drafting canvas, AutoCAD DXF import/export, cloud project database, and core CAD modification tools.</p>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- JAVASCRIPT: THEME TOGGLE, SANDBOX & UI CONTROLS              -->
+  <!-- ============================================================ -->
+  <script>
+    // --- Theme Toggle System ---
+    function toggleTheme() {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const newTheme = isLight ? 'dark' : 'light';
+      if (isLight) {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('narra2d_theme', 'dark');
+        localStorage.setItem('architectcad_theme', 'dark');
+      } else {
+        document.documentElement.setAttribute('data-theme', 'light');
+        localStorage.setItem('narra2d_theme', 'light');
+        localStorage.setItem('architectcad_theme', 'light');
+      }
+      if (typeof drawBridgeCanvas === 'function') drawBridgeCanvas();
+
+      // Synchronize theme into embedded real CAD iframe
+      const cadIframe = document.getElementById('realCadAppIframe');
+      if (cadIframe && cadIframe.contentWindow) {
+        cadIframe.contentWindow.postMessage({ action: 'setTheme', theme: newTheme }, '*');
+      }
+    }
+    window.toggleTheme = toggleTheme;
+
+    // Sync initial theme to embedded iframe when ready
+    window.addEventListener('DOMContentLoaded', () => {
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const cadIframe = document.getElementById('realCadAppIframe');
+      if (cadIframe) {
+        cadIframe.src = `app.html?embed=1&mode=demo&theme=${isLight ? 'light' : 'dark'}`;
+      }
+    });
+
+    // --- Mobile Drawer ---
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    if (mobileBtn && mobileDrawer) {
+      mobileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobileDrawer.classList.toggle('open');
+      });
+      document.addEventListener('click', (e) => {
+        if (!mobileDrawer.contains(e.target) && !mobileBtn.contains(e.target)) {
+          mobileDrawer.classList.remove('open');
+        }
+      });
+    }
+    function closeMobileDrawer() {
+      if (mobileDrawer) mobileDrawer.classList.remove('open');
+    }
+    window.closeMobileDrawer = closeMobileDrawer;
+
+    // --- Changelog Modal Controls ---
+    function openChangelogModal() {
+      const m = document.getElementById('changelogModal');
+      if (m) m.classList.add('open');
+    }
+    function closeChangelogModal() {
+      const m = document.getElementById('changelogModal');
+      if (m) m.classList.remove('open');
+    }
+    window.openChangelogModal = openChangelogModal;
+    window.closeChangelogModal = closeChangelogModal;
+
+    function toggleModalCard(id) {
+      const c = document.getElementById(id);
+      if (c) c.classList.toggle('collapsed');
+    }
+    window.toggleModalCard = toggleModalCard;
+
+    function expandAllModalCards(expand) {
+      document.querySelectorAll('#modalReleaseList .accordion-card').forEach(card => {
+        if (expand) card.classList.remove('collapsed');
+        else card.classList.add('collapsed');
+      });
+    }
+    window.expandAllModalCards = expandAllModalCards;
+
+    function filterModalReleases(val) {
+      const cards = document.querySelectorAll('#modalReleaseList .accordion-card');
+      if (val === 'all') {
+        cards.forEach(c => c.style.display = 'block');
+        return;
+      }
+      cards.forEach(c => {
+        if (c.id === 'm-release-' + val) {
+          c.style.display = 'block';
+          c.classList.remove('collapsed');
+        } else {
+          c.style.display = 'none';
+        }
+      });
+    }
+    window.filterModalReleases = filterModalReleases;
+
+    // --- PWA Custom Install Handler ---
+    let deferredPrompt;
+    const installBtn = document.getElementById('pwa-install-btn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = 'inline-flex';
+    });
+    if (installBtn) {
+      installBtn.addEventListener('click', async () => {
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          const { outcome } = await deferredPrompt.userChoice;
+          if (outcome === 'accepted') installBtn.style.display = 'none';
+          deferredPrompt = null;
+        }
+      });
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch(()=>{});
+      });
+    }
+
+    // ============================================================
+    // LIVE INTERACTIVE MINI-CAD SANDBOX ENGINE
+    // ============================================================
+    const canvas = document.getElementById('miniCadCanvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    let activeMiniTool = 'wall';
+    let isDrawing = false;
+    let startPt = { x: 0, y: 0 };
+    let currPt = { x: 0, y: 0 };
+
+    // Initial Architectural Demo Linework
+    let miniEntities = [
+      // Perimeter Wall 1 (Top)
+      { type: 'wall', x1: 80, y1: 80, x2: 440, y2: 80, thick: 14 },
+      // Perimeter Wall 2 (Right)
+      { type: 'wall', x1: 440, y1: 80, x2: 440, y2: 300, thick: 14 },
+      // Perimeter Wall 3 (Bottom)
+      { type: 'wall', x1: 440, y1: 300, x2: 80, y2: 300, thick: 14 },
+      // Perimeter Wall 4 (Left)
+      { type: 'wall', x1: 80, y1: 300, x2: 80, y2: 80, thick: 14 },
+      // Interior Partition
+      { type: 'wall', x1: 260, y1: 80, x2: 260, y2: 300, thick: 10 },
+      // Main Entry Swing Door
+      { type: 'door', x1: 140, y1: 300, x2: 200, y2: 300, swing: 'left' },
+      // Window
+      { type: 'window', x1: 320, y1: 80, x2: 380, y2: 80 },
+      // Dimension String
+      { type: 'dim', x1: 80, y1: 50, x2: 440, y2: 50, text: '7,200 mm' }
+    ];
+
+    function resizeMiniCanvas() {
+      if (!canvas || !canvas.parentElement) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      ctx.scale(dpr, dpr);
+      renderMiniSandbox();
+    }
+
+    function setMiniTool(tool) {
+      activeMiniTool = tool;
+      document.querySelectorAll('.sandbox-tool-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('mTool_' + tool);
+      if (btn) btn.classList.add('active');
+    }
+    window.setMiniTool = setMiniTool;
+
+    function resetMiniCanvas() {
+      miniEntities = [];
+      updateEntitiesCount();
+      renderMiniSandbox();
+    }
+    window.resetMiniCanvas = resetMiniCanvas;
+
+    function updateEntitiesCount() {
+      const el = document.getElementById('miniEntitiesCount');
+      if (el) el.textContent = `Entities: ${miniEntities.length}`;
+    }
+
+    function renderMiniSandbox() {
+      if (!ctx || !canvas) return;
+      const w = canvas.parentElement.clientWidth;
+      const h = canvas.parentElement.clientHeight;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Background CAD Grid
+      ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      const grid = 24;
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += grid) {
+        ctx.moveTo(x, 0); ctx.lineTo(x, h);
+      }
+      for (let y = 0; y <= h; y += grid) {
+        ctx.moveTo(0, y); ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      // Render Committed Entities
+      miniEntities.forEach(ent => {
+        drawSandboxEntity(ctx, ent, isLight);
+      });
+
+      // Render Active Tool Preview Ghost
+      if (isDrawing) {
+        ctx.save();
+        ctx.strokeStyle = isLight ? '#000000' : '#ffffff';
+        ctx.fillStyle = isLight ? 'rgba(0, 0, 0, 0.08)' : 'rgba(255, 255, 255, 0.10)';
+        ctx.setLineDash([4, 4]);
+
+        if (activeMiniTool === 'wall') {
+          drawWallGeometry(ctx, startPt.x, startPt.y, currPt.x, currPt.y, 14, true, isLight);
+        } else if (activeMiniTool === 'door') {
+          drawDoorGeometry(ctx, startPt.x, startPt.y, currPt.x, currPt.y, true, isLight);
+        } else if (activeMiniTool === 'window') {
+          drawWindowGeometry(ctx, startPt.x, startPt.y, currPt.x, currPt.y, true, isLight);
+        } else if (activeMiniTool === 'dim') {
+          drawDimGeometry(ctx, startPt.x, startPt.y, currPt.x, currPt.y, true, null, isLight);
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawSandboxEntity(c, e, isLight) {
+      if (e.type === 'wall') {
+        drawWallGeometry(c, e.x1, e.y1, e.x2, e.y2, e.thick || 14, false, isLight);
+      } else if (e.type === 'door') {
+        drawDoorGeometry(c, e.x1, e.y1, e.x2, e.y2, false, isLight);
+      } else if (e.type === 'window') {
+        drawWindowGeometry(c, e.x1, e.y1, e.x2, e.y2, false, isLight);
+      } else if (e.type === 'dim') {
+        drawDimGeometry(c, e.x1, e.y1, e.x2, e.y2, false, e.text, isLight);
+      }
+    }
+
+    function drawWallGeometry(c, x1, y1, x2, y2, thick, isGhost, isLight) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 1) return;
+
+      const nx = (-dy / len) * (thick / 2);
+      const ny = (dx / len) * (thick / 2);
+
+      c.beginPath();
+      c.moveTo(x1 + nx, y1 + ny);
+      c.lineTo(x2 + nx, y2 + ny);
+      c.lineTo(x2 - nx, y2 - ny);
+      c.lineTo(x1 - nx, y1 - ny);
+      c.closePath();
+
+      if (!isGhost) {
+        c.fillStyle = isLight ? '#cbd5e1' : '#1e293b';
+        c.fill();
+        c.strokeStyle = isLight ? '#0f172a' : '#94a3b8';
+        c.lineWidth = 1.6;
+        c.stroke();
+      } else {
+        c.stroke();
+        c.fill();
+      }
+    }
+
+    function drawDoorGeometry(c, x1, y1, x2, y2, isGhost, isLight) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const width = Math.hypot(dx, dy);
+      if (width < 5) return;
+      const angle = Math.atan2(dy, dx);
+
+      c.save();
+      c.translate(x1, y1);
+      c.rotate(angle);
+
+      // Swing Arc
+      c.beginPath();
+      c.arc(0, 0, width, 0, -Math.PI / 2, true);
+      c.strokeStyle = isLight ? '#000000' : '#ffffff';
+      c.setLineDash(isGhost ? [3,3] : [4, 3]);
+      c.lineWidth = 1.2;
+      c.stroke();
+      c.setLineDash([]);
+
+      // Door Leaf
+      c.beginPath();
+      c.moveTo(0, 0);
+      c.lineTo(0, -width);
+      c.strokeStyle = isGhost ? (isLight ? '#737373' : '#a3a3a3') : (isLight ? '#000000' : '#ffffff');
+      c.lineWidth = 2.2;
+      c.stroke();
+
+      c.restore();
+    }
+
+    function drawWindowGeometry(c, x1, y1, x2, y2, isGhost, isLight) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 5) return;
+      const nx = (-dy / len) * 7;
+      const ny = (dx / len) * 7;
+
+      // Outer Frame
+      c.beginPath();
+      c.moveTo(x1 + nx, y1 + ny);
+      c.lineTo(x2 + nx, y2 + ny);
+      c.lineTo(x2 - nx, y2 - ny);
+      c.lineTo(x1 - nx, y1 - ny);
+      c.closePath();
+      c.fillStyle = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.08)';
+      c.fill();
+      c.strokeStyle = isLight ? '#000000' : '#ffffff';
+      c.lineWidth = 1.5;
+      c.stroke();
+
+      // Glass Centerline
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.strokeStyle = isLight ? '#000000' : '#ffffff';
+      c.lineWidth = 1.2;
+      c.stroke();
+    }
+
+    function drawDimGeometry(c, x1, y1, x2, y2, isGhost, text, isLight) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy);
+      if (len < 5) return;
+
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.strokeStyle = isLight ? '#000000' : '#ffffff';
+      c.lineWidth = 1.2;
+      c.stroke();
+
+      // 45 deg Architectural Ticks
+      const tick = 6;
+      [ {x:x1, y:y1}, {x:x2, y:y2} ].forEach(p => {
+        c.beginPath();
+        c.moveTo(p.x - tick, p.y + tick);
+        c.lineTo(p.x + tick, p.y - tick);
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.lineWidth = 2;
+        c.stroke();
+      });
+
+      // Dim Text
+      const mx = (x1 + x2) / 2;
+      const my = (y1 + y2) / 2 - 8;
+      const dimLabel = text || `${Math.round(len * 20)} mm`;
+      c.font = '11px "JetBrains Mono", monospace';
+      c.fillStyle = isGhost ? (isLight ? '#737373' : '#a3a3a3') : (isLight ? '#000000' : '#ffffff');
+      c.textAlign = 'center';
+      c.fillText(dimLabel, mx, my);
+    }
+
+    if (canvas) {
+      canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        startPt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        currPt = { ...startPt };
+        isDrawing = true;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        currPt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        renderMiniSandbox();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDrawing) return;
+        isDrawing = false;
+        const len = Math.hypot(currPt.x - startPt.x, currPt.y - startPt.y);
+        if (len > 10) {
+          miniEntities.push({
+            type: activeMiniTool,
+            x1: startPt.x, y1: startPt.y,
+            x2: currPt.x, y2: currPt.y,
+            thick: 14
+          });
+          updateEntitiesCount();
+        }
+        renderMiniSandbox();
+      });
+
+      window.addEventListener('resize', resizeMiniCanvas);
+      window.addEventListener('DOMContentLoaded', resizeMiniCanvas);
+      setTimeout(resizeMiniCanvas, 100);
+    }
+
+    // ============================================================
+    // TRIMBLE SKETCHUP BIDIRECTIONAL 3D BRIDGE LIVE DEMO ENGINE
+    // ============================================================
+    let bridgeDirection = 'to3d'; // 'to3d' or 'to2d'
+    let bridgeStep = 1; // 1, 2, or 3
+    const bridgeCanvas = document.getElementById('bridgeCanvas');
+    const bridgeCtx = bridgeCanvas ? bridgeCanvas.getContext('2d') : null;
+
+    const bridgeData = {
+      to3d: {
+        title: 'MODE: ARCH2D → SKETCHUP 3D SOLIDS',
+        steps: [
+          {
+            num: 1,
+            title: 'Draft 2D Floor Plan in Arch2D',
+            desc: 'Draw double-line cavity walls with auto-mitered corners, 90° swing doors, casement windows, and room boundary zones.'
+          },
+          {
+            num: 2,
+            title: 'Extract Monolithic Polygons & Hosted Openings',
+            desc: 'Bridge parser extracts outer and inner closed boundary polygons, door sill elevations (0.00m), and window lintels (2.10m).'
+          },
+          {
+            num: 3,
+            title: 'Extrude Watertight 3D Solids in SketchUp',
+            desc: 'Native Ruby plugin (.rbz) generates manifold 3D solids with clean door/window wall cutouts and zero split seams.'
+          }
+        ]
+      },
+      to2d: {
+        title: 'MODE: SKETCHUP 3D → ARCH2D ELEVATIONS',
+        steps: [
+          {
+            num: 1,
+            title: '3D Building Model in SketchUp',
+            desc: 'Complex multi-component 3D model containing pitched roofs, exterior cladding, columns, and hosted openings.'
+          },
+          {
+            num: 2,
+            title: 'Analytical Section Cutting Plane Slicing',
+            desc: 'Orthographic slicing plane evaluates geometric faces, projecting true front elevation contours and depth layers.'
+          },
+          {
+            num: 3,
+            title: 'Generate Layered 2D Vector CAD Elevation',
+            desc: 'Arch2D automatically deduplicates collinear edges and assigns standard CAD layers (A-WALL, A-GLAZ, A-ROOF) with level datums.'
+          }
+        ]
+      }
+    };
+
+    function setBridgeDirection(dir) {
+      bridgeDirection = dir;
+      bridgeStep = 1;
+      const t3d = document.getElementById('bTab_to3d');
+      const t2d = document.getElementById('bTab_to2d');
+      if (t3d) t3d.classList.toggle('active', dir === 'to3d');
+      if (t2d) t2d.classList.toggle('active', dir === 'to2d');
+      renderBridgeUI();
+    }
+    window.setBridgeDirection = setBridgeDirection;
+
+    function setBridgeStep(step) {
+      bridgeStep = step;
+      renderBridgeUI();
+    }
+    window.setBridgeStep = setBridgeStep;
+
+    function advanceBridgeStep() {
+      bridgeStep = (bridgeStep % 3) + 1;
+      renderBridgeUI();
+    }
+    window.advanceBridgeStep = advanceBridgeStep;
+
+    function renderBridgeUI() {
+      const curData = bridgeData[bridgeDirection];
+      const modeLabel = document.getElementById('bridgeCanvasModeLabel');
+      const stepLabel = document.getElementById('bridgeCanvasStepLabel');
+      const stepList = document.getElementById('bridgeStepList');
+
+      if (modeLabel) modeLabel.textContent = curData.title;
+      if (stepLabel) stepLabel.textContent = `STEP ${bridgeStep} OF 3`;
+
+      if (stepList) {
+        stepList.innerHTML = '';
+        curData.steps.forEach((s) => {
+          const item = document.createElement('div');
+          item.className = `bridge-step-item ${s.num === bridgeStep ? 'active' : ''}`;
+          item.onclick = () => setBridgeStep(s.num);
+          item.innerHTML = `
+            <div class="bridge-step-header">
+              <span class="bridge-step-num">${s.num}</span>
+              <span>${s.title}</span>
+            </div>
+            <div class="bridge-step-desc">${s.desc}</div>
+          `;
+          stepList.appendChild(item);
+        });
+      }
+
+      drawBridgeCanvas();
+    }
+
+    function resizeBridgeCanvas() {
+      if (!bridgeCanvas || !bridgeCanvas.parentElement) return;
+      const rect = bridgeCanvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      bridgeCanvas.width = rect.width * dpr;
+      bridgeCanvas.height = rect.height * dpr;
+      if (bridgeCtx) {
+        bridgeCtx.setTransform(1, 0, 0, 1, 0, 0);
+        bridgeCtx.scale(dpr, dpr);
+      }
+      renderBridgeUI();
+    }
+
+    function drawBridgeCanvas() {
+      if (!bridgeCtx || !bridgeCanvas) return;
+      const w = bridgeCanvas.parentElement.clientWidth;
+      const h = bridgeCanvas.parentElement.clientHeight;
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+      bridgeCtx.clearRect(0, 0, w, h);
+
+      // Draw subtle grid
+      bridgeCtx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.05)' : 'rgba(255, 255, 255, 0.04)';
+      bridgeCtx.lineWidth = 1;
+      for (let x = 0; x <= w; x += 24) {
+        bridgeCtx.beginPath(); bridgeCtx.moveTo(x, 0); bridgeCtx.lineTo(x, h); bridgeCtx.stroke();
+      }
+      for (let y = 0; y <= h; y += 24) {
+        bridgeCtx.beginPath(); bridgeCtx.moveTo(0, y); bridgeCtx.lineTo(w, y); bridgeCtx.stroke();
+      }
+
+      if (bridgeDirection === 'to3d') {
+        drawTo3dBridge(bridgeCtx, w, h, bridgeStep, isLight);
+      } else {
+        drawTo2dBridge(bridgeCtx, w, h, bridgeStep, isLight);
+      }
+    }
+
+    // --- Mode A: Narra 2D Plan to SketchUp 3D Solids ---
+    function drawTo3dBridge(c, w, h, step, isLight) {
+      const cx = w / 2;
+      const cy = h / 2;
+
+      if (step === 1) {
+        // Step 1: 2D Plan
+        c.save();
+        c.translate(cx - 150, cy - 85);
+
+        // Exterior Walls
+        c.fillStyle = isLight ? '#cbd5e1' : '#1e293b';
+        c.strokeStyle = isLight ? '#0f172a' : '#94a3b8';
+        c.lineWidth = 1.8;
+        
+        // Outer room boundary (300x170)
+        c.beginPath();
+        c.rect(0, 0, 300, 170);
+        c.fill();
+        c.stroke();
+
+        // Inner room cutout (272x142)
+        c.fillStyle = isLight ? '#f8fafc' : '#0e111a';
+        c.beginPath();
+        c.rect(14, 14, 272, 142);
+        c.fill();
+        c.stroke();
+
+        // Interior partition wall
+        c.fillStyle = isLight ? '#cbd5e1' : '#1e293b';
+        c.beginPath();
+        c.rect(180, 14, 12, 142);
+        c.fill();
+        c.stroke();
+
+        // Door (Bottom Wall)
+        c.save();
+        c.translate(70, 170);
+        c.beginPath();
+        c.arc(0, 0, 42, 0, -Math.PI / 2, true);
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.setLineDash([4, 3]);
+        c.stroke();
+        c.setLineDash([]);
+        c.beginPath();
+        c.moveTo(0, 0); c.lineTo(0, -42);
+        c.strokeStyle = isLight ? '#0f172a' : '#f8fafc';
+        c.lineWidth = 2;
+        c.stroke();
+        c.restore();
+
+        // Window (Top Wall)
+        c.fillStyle = isLight ? 'rgba(2, 132, 199, 0.12)' : 'rgba(56, 189, 248, 0.15)';
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.fillRect(60, -2, 60, 16);
+        c.strokeRect(60, -2, 60, 16);
+        c.beginPath();
+        c.moveTo(60, 6); c.lineTo(120, 6);
+        c.stroke();
+
+        // Room Label Badges
+        c.font = '600 11px "Space Grotesk", sans-serif';
+        c.fillStyle = isLight ? '#0f172a' : '#f8fafc';
+        c.textAlign = 'center';
+        c.fillText('LIVING ROOM', 95, 75);
+        c.font = '10px "JetBrains Mono", monospace';
+        c.fillStyle = isLight ? '#64748b' : '#94a3b8';
+        c.fillText('24.8 m²', 95, 92);
+
+        c.font = '600 11px "Space Grotesk", sans-serif';
+        c.fillStyle = isLight ? '#0f172a' : '#f8fafc';
+        c.fillText('STUDY', 240, 75);
+        c.font = '10px "JetBrains Mono", monospace';
+        c.fillStyle = isLight ? '#64748b' : '#94a3b8';
+        c.fillText('12.4 m²', 240, 92);
+
+        // Dimensions
+        drawDimGeometry(c, 0, 195, 300, 195, false, '6,400 mm', isLight);
+
+        c.restore();
+
+      } else if (step === 2) {
+        // Step 2: Bridge Analysis & Height Discovery
+        c.save();
+        c.translate(cx, cy + 10);
+
+        // Draw Isometric Projection Base Wireframe
+        drawIsometricBase(c, isLight, true);
+
+        // Extraction Vectors & Height Lines
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.lineWidth = 1.5;
+        c.setLineDash([4, 4]);
+
+        const pts = [
+          {x: -120, y: 25}, {x: 0, y: -35}, {x: 120, y: 25}, {x: 0, y: 85}
+        ];
+        pts.forEach(p => {
+          c.beginPath();
+          c.moveTo(p.x, p.y);
+          c.lineTo(p.x, p.y - 95);
+          c.stroke();
+        });
+
+        // Opening Indicators
+        c.fillStyle = isLight ? '#000000' : '#ffffff';
+        c.font = '600 10px "JetBrains Mono", monospace';
+        c.textAlign = 'center';
+        c.fillText('▲ EXTRUSION HEIGHT: 3,000 mm', 0, -115);
+        c.fillText('▲ SILL: 900 mm | LINTEL: 2,100 mm', 0, 115);
+
+        c.restore();
+
+      } else if (step === 3) {
+        // Step 3: Complete 3D Solid in SketchUp
+        c.save();
+        c.translate(cx, cy + 15);
+
+        drawSketchUpAxes(c, -140, 75);
+        drawIsometricBuilding(c, isLight);
+
+        // Badge: Watertight Solid Group
+        c.fillStyle = isLight ? 'rgba(5, 150, 105, 0.1)' : 'rgba(16, 185, 129, 0.15)';
+        c.strokeStyle = '#10b981';
+        c.lineWidth = 1;
+        c.beginPath();
+        c.roundRect(-80, 85, 160, 22, 4);
+        c.fill(); c.stroke();
+        c.font = '600 9.5px "JetBrains Mono", monospace';
+        c.fillStyle = isLight ? '#059669' : '#10b981';
+        c.textAlign = 'center';
+        c.fillText('✓ SKETCHUP SOLID GROUP', 0, 100);
+
+        c.restore();
+      }
+    }
+
+    // --- Mode B: SketchUp 3D to Narra 2D Elevations ---
+    function drawTo2dBridge(c, w, h, step, isLight) {
+      const cx = w / 2;
+      const cy = h / 2;
+
+      if (step === 1) {
+        // Step 1: 3D Model in SketchUp
+        c.save();
+        c.translate(cx, cy + 10);
+        drawSketchUpAxes(c, -140, 75);
+        drawIsometricBuilding(c, isLight);
+        c.restore();
+
+      } else if (step === 2) {
+        // Step 2: Section Cutting Plane Slicing
+        c.save();
+        c.translate(cx, cy + 10);
+
+        drawIsometricBuilding(c, isLight, 0.45);
+
+        // Cyan Cutting Plane passing through
+        c.fillStyle = isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.15)';
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.moveTo(-140, -75);
+        c.lineTo(35, -145);
+        c.lineTo(35, 85);
+        c.lineTo(-140, 155);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        c.font = '600 10.5px "JetBrains Mono", monospace';
+        c.fillStyle = isLight ? '#000000' : '#ffffff';
+        c.textAlign = 'center';
+        c.fillText('CUTTING PLANE [FRONT ELEVATION]', -35, -90);
+
+        c.restore();
+
+      } else if (step === 3) {
+        // Step 3: Layered 2D CAD Elevation Drawing
+        c.save();
+        c.translate(cx - 130, cy - 65);
+
+        // Ground line
+        c.strokeStyle = isLight ? '#475569' : '#64748b';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.moveTo(-25, 160); c.lineTo(285, 160);
+        c.stroke();
+
+        // Main Wall Facade (A-WALL)
+        c.fillStyle = isLight ? '#f1f5f9' : '#141824';
+        c.strokeStyle = isLight ? '#0f172a' : '#f8fafc';
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.rect(0, 40, 260, 120);
+        c.fill(); c.stroke();
+
+        // Pitched Gable Roof (A-ROOF)
+        c.fillStyle = isLight ? '#e2e8f0' : '#1e293b';
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-12, 40);
+        c.lineTo(130, -20);
+        c.lineTo(272, 40);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // Entry Door with frame (A-DOOR)
+        c.fillStyle = isLight ? '#ffffff' : '#08090d';
+        c.strokeStyle = isLight ? '#0f172a' : '#f8fafc';
+        c.lineWidth = 1.5;
+        c.fillRect(30, 75, 45, 85);
+        c.strokeRect(30, 75, 45, 85);
+        c.strokeRect(34, 79, 37, 81);
+
+        // Facade Windows with mullions (A-GLAZ)
+        c.fillStyle = isLight ? 'rgba(0,0,0,0.1)' : 'rgba(255,255,255,0.15)';
+        c.strokeStyle = isLight ? '#000000' : '#ffffff';
+        c.lineWidth = 1.4;
+        // Window 1
+        c.fillRect(105, 75, 60, 45);
+        c.strokeRect(105, 75, 60, 45);
+        c.beginPath();
+        c.moveTo(135, 75); c.lineTo(135, 120);
+        c.stroke();
+        // Window 2
+        c.fillRect(185, 75, 55, 45);
+        c.strokeRect(185, 75, 55, 45);
+        c.beginPath();
+        c.moveTo(212.5, 75); c.lineTo(212.5, 120);
+        c.stroke();
+
+        // Level Head Indicators (Right side)
+        drawLevelHead(c, 275, 160, '+0.000 FFL', isLight);
+        drawLevelHead(c, 275, 40, '+3.000 WALL', isLight);
+        drawLevelHead(c, 275, -20, '+5.800 RIDGE', isLight);
+
+        c.restore();
+      }
+    }
+
+    // Helper: Draw 3D Isometric Base Polygon
+    function drawIsometricBase(c, isLight, isDashed) {
+      c.save();
+      c.strokeStyle = isLight ? '#0f172a' : '#94a3b8';
+      c.fillStyle = isLight ? 'rgba(0,0,0,0.03)' : 'rgba(255,255,255,0.03)';
+      c.lineWidth = 1.6;
+      if (isDashed) c.setLineDash([4, 4]);
+
+      c.beginPath();
+      c.moveTo(-120, 25);
+      c.lineTo(0, -35);
+      c.lineTo(120, 25);
+      c.lineTo(0, 85);
+      c.closePath();
+      c.fill(); c.stroke();
+      c.restore();
+    }
+
+    // Helper: Draw 3D Isometric Solid Building Massing
+    function drawIsometricBuilding(c, isLight, alpha = 1) {
+      c.save();
+      c.globalAlpha = alpha;
+
+      const p0 = { x: 0, y: 85 };        // Bottom front
+      const p1 = { x: -120, y: 25 };     // Bottom left
+      const p2 = { x: 0, y: -35 };       // Bottom back
+      const p3 = { x: 120, y: 25 };      // Bottom right
+
+      const h = 90;
+      const t0 = { x: p0.x, y: p0.y - h };
+      const t1 = { x: p1.x, y: p1.y - h };
+      const t2 = { x: p2.x, y: p2.y - h };
+      const t3 = { x: p3.x, y: p3.y - h };
+
+      // Left Wall Face
+      c.fillStyle = isLight ? '#cbd5e1' : '#1e293b';
+      c.strokeStyle = isLight ? '#0f172a' : '#94a3b8';
+      c.lineWidth = 1.6;
+      c.beginPath();
+      c.moveTo(p1.x, p1.y);
+      c.lineTo(p0.x, p0.y);
+      c.lineTo(t0.x, t0.y);
+      c.lineTo(t1.x, t1.y);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Right Wall Face (Shaded)
+      c.fillStyle = isLight ? '#94a3b8' : '#0f172a';
+      c.beginPath();
+      c.moveTo(p0.x, p0.y);
+      c.lineTo(p3.x, p3.y);
+      c.lineTo(t3.x, t3.y);
+      c.lineTo(t0.x, t0.y);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Door Opening Void on Left Face
+      c.fillStyle = isLight ? '#0f172a' : '#000000';
+      c.beginPath();
+      c.moveTo(-75, 46);
+      c.lineTo(-40, 64);
+      c.lineTo(-40, 64 - 55);
+      c.lineTo(-75, 46 - 55);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Window Opening Void on Right Face
+      c.fillStyle = isLight ? '#000000' : '#ffffff';
+      c.beginPath();
+      c.moveTo(35, 42 - 20);
+      c.lineTo(78, 20 - 20);
+      c.lineTo(78, 20 - 55);
+      c.lineTo(35, 42 - 55);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Roof Gable (Ridge peak)
+      const rPeak = { x: 0, y: t2.y - 38 };
+      const rFront = { x: 0, y: t0.y - 38 };
+
+      // Roof Left Slope
+      c.fillStyle = isLight ? '#e2e8f0' : '#334155';
+      c.beginPath();
+      c.moveTo(t1.x, t1.y);
+      c.lineTo(t0.x, t0.y);
+      c.lineTo(rFront.x, rFront.y);
+      c.lineTo(rPeak.x, rPeak.y);
+      c.lineTo(t2.x, t2.y);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      // Roof Right Slope
+      c.fillStyle = isLight ? '#64748b' : '#1e293b';
+      c.beginPath();
+      c.moveTo(t0.x, t0.y);
+      c.lineTo(t3.x, t3.y);
+      c.lineTo(rPeak.x, rPeak.y);
+      c.lineTo(rFront.x, rFront.y);
+      c.closePath();
+      c.fill(); c.stroke();
+
+      c.restore();
+    }
+
+    // Helper: Draw SketchUp 3D Axes
+    function drawSketchUpAxes(c, x, y) {
+      c.save();
+      c.translate(x, y);
+      c.lineWidth = 1.5;
+
+      // Blue Z Axis
+      c.strokeStyle = '#3b82f6';
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -26); c.stroke();
+
+      // Red X Axis
+      c.strokeStyle = '#ef4444';
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(24, 12); c.stroke();
+
+      // Green Y Axis
+      c.strokeStyle = '#10b981';
+      c.beginPath(); c.moveTo(0, 0); c.lineTo(-24, 12); c.stroke();
+
+      c.font = '600 8.5px "JetBrains Mono", monospace';
+      c.fillStyle = '#3b82f6'; c.fillText('Z', 3, -22);
+      c.fillStyle = '#ef4444'; c.fillText('X', 26, 14);
+      c.fillStyle = '#10b981'; c.fillText('Y', -32, 14);
+      c.restore();
+    }
+
+    // Helper: Draw Architectural Level Datum Head
+    function drawLevelHead(c, x, y, label, isLight) {
+      c.save();
+      c.translate(x, y);
+
+      c.strokeStyle = isLight ? '#0f172a' : '#f8fafc';
+      c.lineWidth = 1.1;
+      c.beginPath();
+      c.arc(0, 0, 5, 0, Math.PI * 2);
+      c.stroke();
+      c.beginPath();
+      c.moveTo(-8, 0); c.lineTo(8, 0);
+      c.moveTo(0, -8); c.lineTo(0, 8);
+      c.stroke();
+
+      c.font = '500 9.5px "JetBrains Mono", monospace';
+      c.fillStyle = isLight ? '#0f172a' : '#f8fafc';
+      c.textAlign = 'left';
+      c.fillText(label, 12, 3);
+      c.restore();
+    }
+
+    if (bridgeCanvas) {
+      window.addEventListener('resize', resizeBridgeCanvas);
+      window.addEventListener('DOMContentLoaded', resizeBridgeCanvas);
+      setTimeout(resizeBridgeCanvas, 150);
+    }
+  </script>
+</body>
+</html>

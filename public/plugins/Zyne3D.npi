@@ -1,0 +1,32 @@
+{
+  "id": "zyne3d",
+  "name": "Zyne 3D Archviz Studio",
+  "version": "1.2.0",
+  "author": "ZyneCAD Studio",
+  "category": "3d",
+  "description": "Realtime 3D Archviz Studio bridge for 2D floor plans. Exports parametric walls, doors, windows & openings to GPU-accelerated 3D viewport.",
+  "primaryCmd": "LAUNCH_ZYNE3D",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z\" stroke=\"#38bdf8\"/><path d=\"M3.5 7.25L12 12l8.5-4.75M12 12v9.5\" stroke=\"currentColor\" opacity=\"0.7\"/></svg>",
+  "commands": [
+    {
+      "name": "LAUNCH_ZYNE3D",
+      "description": "Launch Zyne 3D Realtime Archviz Studio"
+    },
+    {
+      "name": "ZYNE3D",
+      "description": "Launch Zyne 3D Realtime Archviz Studio"
+    },
+    {
+      "name": "VIEW3D",
+      "description": "Open active floor plan in 3D"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Zyne 3D",
+      "cmdName": "LAUNCH_ZYNE3D",
+      "tooltip": "Launch Zyne 3D Realtime Studio"
+    }
+  ],
+  "code": "/**\n * Zyne3D Plugin Launcher for ZyneCAD\n * \n * Modular architectural extension that connects ZyneCAD 2D Floor Plans\n * to the standalone Zyne3D Realtime Archviz Studio.\n */\n\nPlinth.addToolButton(\n  '<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linejoin=\"round\"><path d=\"M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z\" stroke=\"#38bdf8\"/><path d=\"M3.5 7.25L12 12l8.5-4.75M12 12v9.5\" stroke=\"currentColor\" opacity=\"0.7\"/></svg>',\n  'Zyne3D Archviz',\n  'LAUNCH_ZYNE3D'\n);\n\nPlinth.registerCommand('LAUNCH_ZYNE3D', function() {\n  // 1. Serialize active 2D floor plan entities\n  try {\n    const rawEntities = Plinth.getEntities ? Plinth.getEntities() : [];\n    const payload = {\n      timestamp: Date.now(),\n      entities: rawEntities.map(e => {\n        return {\n          id: e.id,\n          type: e.type,\n          p1: e.p1 ? { x: e.p1.x, y: e.p1.y } : undefined,\n          p2: e.p2 ? { x: e.p2.x, y: e.p2.y } : undefined,\n          thickness: e.thickness,\n          height: e.height,\n          wallLayers: e.wallLayers,\n          wallId: e.wallId,\n          kind: e.kind,\n          openingType: e.openingType || e.kind,\n          doorType: e.doorType,\n          doorStyle: e.doorStyle,\n          doorPanelStyle: e.doorPanelStyle,\n          windowStyle: e.windowStyle,\n          windowShape: e.windowShape,\n          offset: e.offset,\n          tagSill: e.tagSill,\n          tagHeight: e.tagHeight,\n          sillHeight: e.sillHeight,\n          width: e.width,\n          depth: e.depth,\n          shape: e.shape,\n          position: e.position ? { x: e.position.x, y: e.position.y } : undefined,\n          tag: e.tag,\n          bubbleRadius: e.bubbleRadius,\n          x: e.x,\n          y: e.y,\n          points: e.points ? e.points.map(p => ({ x: p.x, y: p.y })) : undefined,\n          boundary: e.boundary ? e.boundary.map(p => ({ x: p.x, y: p.y })) : undefined,\n          poly: e.poly ? e.poly.map(p => ({ x: p.x, y: p.y })) : undefined,\n          name: e.name,\n          blockName: e.blockName,\n          rotation: e.rotation,\n          scale: e.scale\n        };\n      })\n    };\n\n    const jsonStr = JSON.stringify(payload);\n    \n    // Web LocalStorage & BroadcastChannel\n    try { localStorage.setItem('zyne3d_floorplan_payload', jsonStr); } catch (e) {}\n    try {\n      const bc = new BroadcastChannel('zyne3d_sync_channel');\n      bc.postMessage(payload);\n    } catch (e) {}\n\n    // Electron File Exchange for standalone app\n    if (typeof window.require === 'function') {\n      try {\n        const fs = window.require('fs');\n        const path = window.require('path');\n        const tempDir = 'C:/Temp';\n        if (!fs.existsSync(tempDir)) fs.mkdirSync(tempDir, { recursive: true });\n        fs.writeFileSync(path.join(tempDir, 'zyne3d_floorplan.json'), jsonStr, 'utf8');\n        fs.writeFileSync(path.resolve('D:/myCADapp/plugin/Zyne3D/zyne3d_floorplan.json'), jsonStr, 'utf8');\n      } catch (e) {\n        console.warn('[Zyne3D Plugin] File write error:', e);\n      }\n    }\n  } catch (err) {\n    console.warn('[Zyne3D Plugin] Failed to serialize floor plan:', err);\n  }\n\n  // 2. Launch Zyne3D Viewport\n  if (typeof window.require !== 'function') {\n    // Web Mode\n    const popup = window.open('/plugin/Zyne3D/index.html', 'Zyne3D', 'width=1280,height=800,menubar=no,toolbar=no,location=no,status=no');\n    if (!popup || popup.closed || typeof popup.closed === 'undefined') {\n      window.open('/plugin/Zyne3D/index.html', '_blank');\n    }\n    return;\n  }\n\n  // Electron Desktop Mode\n  try {\n    const electron = window.require('electron');\n    const path = window.require('path');\n    const htmlPath = path.resolve('D:/myCADapp/plugin/Zyne3D/index.html');\n    electron.ipcRenderer.send('plugin:openWindow', htmlPath, 'Zyne3D — Realtime Archviz Studio');\n  } catch (err) {\n    console.error('[Zyne3D Plugin] Electron launch error:', err);\n  }\n});\n\nPlinth.log(\"Zyne3D Realtime Archviz Plugin loaded successfully.\");\n"
+}

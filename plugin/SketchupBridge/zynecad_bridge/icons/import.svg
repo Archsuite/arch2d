@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none">
+  <rect width="24" height="24" rx="4" fill="#0f172a"/>
+  <!-- 3D Extruded Building Wall Block -->
+  <path d="M12 3 L20 7.5 L20 16.5 L12 21 L4 16.5 L4 7.5 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+  <polyline points="4 7.5 12 12 20 7.5" stroke="#38bdf8" stroke-width="1.5"/>
+  <line x1="12" y1="12" x2="12" y2="21" stroke="#38bdf8" stroke-width="1.5"/>
+  <!-- Door Opening Cut in Front Left Face -->
+  <polygon points="6 14 9 15.6 9 12.5 6 10.9" fill="#0284c7" stroke="#38bdf8" stroke-width="0.8"/>
+  <!-- Import Arrow Down -->
+  <circle cx="17" cy="6" r="4.5" fill="#22c55e"/>
+  <path d="M17 3.5 L17 8.5 M15 6.5 L17 8.5 L19 6.5" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

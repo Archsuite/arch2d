@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zyne3D — Realtime Archviz Studio</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='%2338bdf8' d='M12 2l9 5v10l-9 5-9-5V7z'/></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-grotesk@5.0.18/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.16/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5.0.18/500.css">
+<style>
+:root {
+  --bg: #0b0e13;
+  --panel: rgba(16, 19, 26, 0.82);
+  --panel2: rgba(24, 28, 37, 0.95);
+  --line: rgba(255, 255, 255, 0.09);
+  --txt: #e9ecf1;
+  --dim: #98a2b3;
+  --faint: #5c6572;
+  --accent: #38bdf8;
+  --accent-gold: #ffb454;
+  --accent2: #6dd3ff;
+  --danger: #ff6b6b;
+  --rad: 10px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--txt); font-family: 'Inter', system-ui, sans-serif; font-size: 13px; user-select: none; -webkit-user-select: none; }
+#viewport { position: fixed; inset: 0; z-index: 0; }
+#viewport canvas { display: block; touch-action: none; }
+#vignette { position: fixed; inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 50% 42%, transparent 56%, rgba(4,6,10,0.38) 100%), linear-gradient(180deg, rgba(4,6,10,0.18), transparent 12%); }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad); backdrop-filter: blur(16px) saturate(1.2); -webkit-backdrop-filter: blur(16px) saturate(1.2); box-shadow: 0 12px 36px rgba(0,0,0,0.45); }
+button { font-family: inherit; }
+
+#loader { position: fixed; inset: 0; z-index: 200; background: var(--bg); display: grid; place-items: center; transition: opacity .4s; }
+#loader.done { opacity: 0; pointer-events: none; }
+#loader .cube { width: 42px; height: 42px; margin: 0 auto 16px; border: 2px solid var(--accent); transform: rotate(45deg); animation: spin 1.5s cubic-bezier(.6,.1,.3,.9) infinite; box-shadow: 0 0 25px rgba(56,189,248,0.35); }
+@keyframes spin { 0%{transform:rotate(45deg)} 50%{transform:rotate(225deg)} 100%{transform:rotate(405deg)} }
+#loader .t1 { font-family: 'Space Grotesk'; font-weight: 700; font-size: 18px; letter-spacing: .08em; text-align: center; }
+#loader .t1 b { color: var(--accent); }
+#loader .t2 { font-family: 'JetBrains Mono'; font-size: 10.5px; color: var(--dim); margin-top: 8px; letter-spacing: .12em; text-align: center; }
+
+#topbar { position: fixed; top: 10px; left: 10px; right: 10px; height: 46px; z-index: 30; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+.logo { display: flex; align-items: center; gap: 9px; margin-right: 6px; }
+.logo svg { filter: drop-shadow(0 0 8px rgba(56,189,248,0.4)); }
+.logo .name { font-family: 'Space Grotesk'; font-weight: 700; font-size: 15px; letter-spacing: .04em; white-space: nowrap; }
+.logo .name b { color: var(--accent); }
+.logo .tag { font-family: 'JetBrains Mono'; font-size: 8.5px; letter-spacing: .16em; color: var(--accent2); border: 1px solid rgba(56,189,248,0.3); background: rgba(56,189,248,0.08); border-radius: 99px; padding: 2px 7px; }
+
+.sync-btn { background: linear-gradient(135deg, rgba(56,189,248,0.22), rgba(56,189,248,0.08)); border: 1px solid rgba(56,189,248,0.45); color: var(--accent); font-size: 11.5px; font-weight: 600; padding: 5px 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: .15s; }
+.sync-btn:hover { background: linear-gradient(135deg, rgba(56,189,248,0.35), rgba(56,189,248,0.15)); transform: translateY(-1px); }
+.sync-btn svg { width: 14px; height: 14px; }
+
+#topbar .spacer { flex: 1; }
+.ibtn { height: 32px; min-width: 32px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--dim); display: grid; place-items: center; cursor: pointer; transition: .15s; padding: 0 6px; }
+.ibtn:hover { background: rgba(255,255,255,0.08); color: var(--txt); }
+.ibtn.active { background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.4); color: var(--accent); }
+.ibtn svg { width: 16px; height: 16px; }
+.vsep { width: 1px; height: 20px; background: var(--line); margin: 0 3px; }
+
+#toolbar { position: fixed; left: 10px; top: 66px; z-index: 25; padding: 6px; display: flex; flex-direction: column; gap: 4px; }
+.tbtn { width: 38px; height: 38px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--dim); display: grid; place-items: center; cursor: pointer; transition: .15s; position: relative; }
+.tbtn:hover { background: rgba(255,255,255,0.07); color: var(--txt); }
+.tbtn.active { background: rgba(56,189,248,0.18); border-color: rgba(56,189,248,0.45); color: var(--accent); }
+.tbtn svg { width: 18px; height: 18px; }
+
+#vpoverlay { position: fixed; left: 62px; top: 66px; z-index: 20; display: flex; gap: 8px; align-items: center; padding: 5px 8px; font-size: 11px; color: var(--dim); }
+#vpoverlay select { background: rgba(255,255,255,0.06); border: 1px solid var(--line); color: var(--txt); border-radius: 6px; padding: 3px 6px; font-size: 11px; outline: none; cursor: pointer; }
+.tgl { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--dim); font-size: 11.5px; }
+.tgl input { accent-color: var(--accent); width: 13px; height: 13px; cursor: pointer; }
+
+#panel { position: fixed; right: 10px; top: 66px; bottom: 42px; width: 284px; z-index: 25; overflow-y: auto; overflow-x: hidden; padding: 12px 14px; transition: transform .3s; }
+#panel.hidden { transform: translateX(calc(100% + 20px)); opacity: 0; pointer-events: none; }
+#panel::-webkit-scrollbar { width: 5px; }
+#panel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+.tabs { display: flex; gap: 3px; margin-bottom: 12px; background: rgba(255,255,255,0.04); padding: 3px; border-radius: 8px; }
+.tab { flex: 1; padding: 6px 0; text-align: center; font-size: 11px; font-weight: 600; color: var(--dim); border-radius: 6px; cursor: pointer; border: none; background: transparent; transition: .15s; }
+.tab.active { background: rgba(56,189,248,0.16); color: var(--accent); }
+.tabpane { display: none; }
+.tabpane.active { display: block; }
+
+.sec { margin-bottom: 16px; }
+.sec h3 { font-family: 'Space Grotesk'; font-size: 9.5px; font-weight: 700; letter-spacing: .2em; color: var(--dim); text-transform: uppercase; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.sec h3::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+.row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,0.14); cursor: pointer; outline: none; }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgba(56,189,248,0.6); cursor: pointer; border: none; }
+.readout { font-family: 'JetBrains Mono'; font-size: 11px; color: var(--accent); min-width: 42px; text-align: right; }
+
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }
+.chip { padding: 6px 0; border-radius: 6px; border: 1px solid var(--line); background: rgba(255,255,255,0.03); color: var(--dim); font-size: 10.5px; font-weight: 600; cursor: pointer; transition: .15s; text-align: center; }
+.chip:hover { color: var(--txt); border-color: rgba(255,255,255,0.2); }
+.chip.active { background: rgba(56,189,248,0.18); color: var(--accent); border-color: rgba(56,189,248,0.45); }
+
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.swatch { aspect-ratio: 1.05; border-radius: 8px; border: 1px solid var(--line); cursor: pointer; position: relative; transition: .15s; overflow: hidden; background-size: cover; }
+.swatch:hover { transform: translateY(-2px); box-shadow: 0 5px 14px rgba(0,0,0,0.4); }
+.swatch.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swatch span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 8px; text-align: center; padding: 2px 0; background: rgba(8,10,14,0.8); color: #cfd6e0; }
+
+#statusbar { position: fixed; left: 10px; right: 10px; bottom: 10px; height: 28px; z-index: 25; display: flex; align-items: center; gap: 12px; padding: 0 12px; font-size: 11px; }
+#hint { color: var(--dim); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#hint b { color: var(--accent); font-weight: 600; }
+.stat { font-family: 'JetBrains Mono'; font-size: 10px; color: var(--faint); }
+.stat b { color: var(--accent2); font-weight: 500; }
+
+#toast { position: fixed; top: 68px; left: 50%; transform: translate(-50%, -16px); z-index: 96; opacity: 0; pointer-events: none; background: rgba(12,15,21,0.95); border: 1px solid rgba(56,189,248,0.35); padding: 7px 16px; border-radius: 99px; font-size: 12px; font-weight: 600; transition: .25s; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+#toast.show { opacity: 1; transform: translate(-50%, 0); }
+#toast b { color: var(--accent); }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+}}
+</script>
+</head>
+<body>
+<div id="loader"><div>
+  <div class="cube"></div>
+  <div class="t1">Zyne<b>3D</b></div>
+  <div class="t2" id="loadMsg">STARTING REALTIME ENGINE…</div>
+</div></div>
+
+<div id="viewport"></div>
+<div id="vignette"></div>
+
+<header id="topbar" class="panel">
+  <div class="logo">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M12 2.5l8.5 4.75v9.5L12 21.5l-8.5-4.75v-9.5z"/>
+      <path d="M3.5 7.25L12 12l8.5-4.75M12 12v9.5" stroke-opacity=".65"/>
+    </svg>
+    <span class="name">Zyne<b>3D</b></span>
+    <span class="tag">REALTIME GI</span>
+  </div>
+
+  <button class="sync-btn" id="btnSync" title="Sync with active 2D Floor Plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 11-.57-8.38l5.67-5.67"/></svg>
+    Sync 2D Floor Plan
+  </button>
+
+  <div class="spacer"></div>
+  
+  <button class="ibtn" id="btnResetView" title="Reset Camera View (Home)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+  </button>
+  <button class="ibtn" id="btnShot" title="Export High-Res Render PNG">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v12H4z"/><circle cx="12" cy="13.5" r="3.4"/></svg>
+  </button>
+  <div class="vsep"></div>
+  <button class="ibtn active" id="btnPanel" title="Toggle Inspector Panel">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
+  </button>
+</header>
+
+<nav id="toolbar" class="panel">
+  <button class="tbtn active" data-tool="orbit" title="Orbit / Inspect (V)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 019 9M3 12a9 9 0 019 9"/></svg>
+  </button>
+  <button class="tbtn" data-tool="paint" title="Paint Material (B)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4" width="13" height="6" rx="1.2"/><path d="M16.5 6.5h3v4.5H11v3"/><rect x="9.6" y="14" width="2.8" height="6" rx="1"/></svg>
+  </button>
+  <button class="tbtn" data-tool="measure" title="Measure Distance (T)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="9" width="19" height="6" rx="1.2" transform="rotate(-20 12 12)"/><path d="M8 12.8l1-2.7M11.5 11.5l1-2.7"/></svg>
+  </button>
+</nav>
+
+<div id="vpoverlay" class="panel">
+  <span style="font-family:'JetBrains Mono';font-size:9.5px;color:var(--faint);">CAMERA</span>
+  <select id="viewSel">
+    <option value="persp">Perspective</option>
+    <option value="top">Top (Floor Plan)</option>
+    <option value="front">Front Elevation</option>
+    <option value="right">Right Elevation</option>
+    <option value="iso">Isometric 3D</option>
+  </select>
+  <label class="tgl"><input type="checkbox" id="tglOrtho">Ortho</label>
+  <select id="shadingSel">
+    <option value="real">Realistic PBR</option>
+    <option value="clay">Archviz Clay</option>
+    <option value="wire">Wireframe</option>
+  </select>
+</div>
+
+<aside id="panel" class="panel">
+  <div class="tabs">
+    <button class="tab active" data-tab="env">Sun & Sky</button>
+    <button class="tab" data-tab="mats">Materials</button>
+    <button class="tab" data-tab="perf">Performance</button>
+  </div>
+
+  <div class="tabpane active" id="tab-env">
+    <div class="sec">
+      <h3>Solar Sciagraphy</h3>
+      <div class="row">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5"/></svg>
+        <input type="range" id="timeSlider" min="0" max="24" step="0.1" value="10.2">
+        <span class="readout" id="timeReadout">10:12</span>
+      </div>
+      <div class="chips">
+        <button class="chip" data-t="8.0">Dawn</button>
+        <button class="chip active" data-t="12.0">Noon</button>
+        <button class="chip" data-t="17.8">Sunset</button>
+        <button class="chip" data-t="22.0">Night</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h3>Section Cut Plane</h3>
+      <div class="row">
+        <label class="tgl" style="flex:1"><input type="checkbox" id="tglClip">Enable Section</label>
+        <select id="clipAxis" style="background:rgba(255,255,255,0.06);border:1px solid var(--line);color:var(--txt);border-radius:6px;padding:3px 6px;font-size:11px;outline:none;">
+          <option value="Y">Floor Cut (Y)</option>
+          <option value="X">Cross Cut (X)</option>
+          <option value="Z">Long Cut (Z)</option>
+        </select>
+      </div>
+      <div class="row">
+        <input type="range" id="sldClip" min="-1" max="15" step="0.1" value="1.4">
+        <span class="readout" id="vClip">1.4m</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-mats">
+    <div class="sec">
+      <h3>Architectural PBR</h3>
+      <div class="swatches" id="swatches"></div>
+      <div style="font-size:11px;color:var(--faint);margin-top:10px;line-height:1.4;">
+        Select an element and click a material swatch to apply, or use the <b>Paint Tool (B)</b>.
+      </div>
+    </div>
+  </div>
+
+  <div class="tabpane" id="tab-perf">
+    <div class="sec">
+      <h3>Engine Optimization</h3>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <label class="tgl"><input type="checkbox" id="tglShadows" checked>Soft PCF Shadows</label>
+        <label class="tgl"><input type="checkbox" id="tglGrid" checked>Ground Grid</label>
+        <label class="tgl"><input type="checkbox" id="tglOnDemand" checked>On-Demand Render (0% Idle GPU)</label>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<footer id="statusbar" class="panel">
+  <div id="hint"><b>Zyne3D Ready</b> — Left-click + drag to Orbit · Right-click/MMB to Pan · Wheel to Zoom</div>
+  <div class="stat"><b id="objCount">0</b> elements</div>
+  <div class="stat"><b id="fps">60</b> FPS</div>
+</footer>
+
+<div id="toast"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Sky } from 'three/addons/objects/Sky.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Zyne3DGenerator } from './Zyne3DGenerator.js';
+
+window.__booted = false;
+
+// 1. Lightweight WebGL Renderer (Direct hardware ACES Tonemapping, 0% idle GPU on-demand)
+const viewport = document.getElementById('viewport');
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: 'high-performance',
+  preserveDrawingBuffer: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.localClippingEnabled = true;
+viewport.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0xcfe0ee, 40, 150);
+
+const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1000);
+camera.position.set(16, 12, 18);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.maxPolarAngle = Math.PI / 2 - 0.02;
+controls.target.set(0, 1.2, 0);
+
+// Sky & Solar Sciagraphy
+const sky = new Sky();
+sky.scale.setScalar(1000);
+scene.add(sky);
+const skyU = sky.material.uniforms;
+
+const sun = new THREE.DirectionalLight(0xffffff, 2.8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.bias = -0.0003;
+sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+
+const hemi = new THREE.HemisphereLight(0xcfe4ff, 0x8f8468, 0.55);
+scene.add(hemi);
+
+const ground = new THREE.Mesh(new THREE.CircleGeometry(80, 48), new THREE.MeshStandardMaterial({ color: 0x728965, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(40, 40, 0xffffff, 0xffffff);
+grid.material.transparent = true;
+grid.material.opacity = 0.12;
+grid.position.y = 0.01;
+scene.add(grid);
+
+// Materials Library
+const MATS = {
+  plaster : { name:'Plaster',  sw:'#ece5d8', mat: new THREE.MeshStandardMaterial({ color: 0xede6da, roughness: 0.9 }) },
+  concrete: { name:'Concrete', sw:'linear-gradient(135deg,#aab0b4,#8b9196)', mat: new THREE.MeshStandardMaterial({ color: 0x989ea3, roughness: 0.85 }) },
+  wood    : { name:'Oak Wood', sw:'repeating-linear-gradient(90deg,#8a5a33 0 7px,#6e4425 7px 9px)', mat: new THREE.MeshStandardMaterial({ color: 0x8c5b34, roughness: 0.65 }) },
+  brick   : { name:'Brick',    sw:'repeating-linear-gradient(0deg,#a04a36 0 10px,#b3aa9c 10px 12px)', mat: new THREE.MeshStandardMaterial({ color: 0xa84e3a, roughness: 0.9 }) },
+  glass   : { name:'Glass',    sw:'linear-gradient(135deg,#cfeaf5,#7fb8d4)', mat: new THREE.MeshPhysicalMaterial({ color: 0xd4ecf7, roughness: 0.05, transmission: 0.92, thickness: 0.3, transparent: true, opacity: 0.85 }) },
+  metal   : { name:'Metal',    sw:'linear-gradient(180deg,#e3e7ea,#969ea6)', mat: new THREE.MeshStandardMaterial({ color: 0xb5bac0, roughness: 0.3, metalness: 0.85 }) },
+  terracotta: { name:'Terracotta', sw:'linear-gradient(135deg,#c46849,#9e4529)', mat: new THREE.MeshStandardMaterial({ color: 0xb55a3d, roughness: 0.8 }) },
+  grass   : { name:'Grass',    sw:'linear-gradient(135deg,#6f9c58,#4c7a3a)', mat: new THREE.MeshStandardMaterial({ color: 0x5e8749, roughness: 0.95 }) }
+};
+
+// Render Swatches
+const swatchContainer = document.getElementById('swatches');
+Object.entries(MATS).forEach(([key, m], i) => {
+  const s = document.createElement('div');
+  s.className = 'swatch' + (i === 0 ? ' active' : '');
+  s.style.background = m.sw;
+  s.innerHTML = `<span>${m.name}</span>`;
+  s.onclick = () => {
+    document.querySelectorAll('.swatch').forEach(el => el.classList.remove('active'));
+    s.classList.add('active');
+    activeMat = key;
+    toast(`Material: <b>${m.name}</b>`);
+  };
+  swatchContainer.appendChild(s);
+});
+
+let activeMat = 'plaster';
+const sceneObjects = [];
+const generator = new Zyne3DGenerator();
+
+// Section Clipping Plane
+let clipOn = false;
+let clipAxis = 'Y';
+let clipVal = 1.4;
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), clipVal);
+
+function updateClip() {
+  const n = clipAxis === 'Y' ? new THREE.Vector3(0, -1, 0) : clipAxis === 'X' ? new THREE.Vector3(-1, 0, 0) : new THREE.Vector3(0, 0, -1);
+  clipPlane.normal.copy(n);
+  clipPlane.constant = clipVal;
+  const planes = clipOn ? [clipPlane] : null;
+  sceneObjects.forEach(m => {
+    if (m.material) {
+      m.material.clippingPlanes = planes;
+      m.material.clipShadows = true;
+    }
+  });
+  requestRender();
+}
+
+document.getElementById('tglClip').onchange = (e) => { clipOn = e.target.checked; updateClip(); };
+document.getElementById('clipAxis').onchange = (e) => { clipAxis = e.target.value; updateClip(); };
+document.getElementById('sldClip').oninput = (e) => {
+  clipVal = parseFloat(e.target.value);
+  document.getElementById('vClip').textContent = `${clipVal.toFixed(1)}m`;
+  updateClip();
+};
+
+// Solar Lighting
+let timeOfDay = 10.2;
+function updateSun() {
+  const frac = (timeOfDay - 6) / 12;
+  const elev = Math.sin(frac * Math.PI) * 65;
+  const sunDir = new THREE.Vector3();
+  sunDir.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(frac * 180));
+  
+  if (elev > 0) {
+    sun.position.copy(sunDir).multiplyScalar(100);
+    sun.intensity = 1.0 + 2.0 * Math.max(0, elev / 45);
+  } else {
+    sun.position.set(30, 50, 30);
+    sun.intensity = 0.2;
+  }
+  skyU.sunPosition.value.copy(sunDir);
+  const total = Math.round(timeOfDay * 60);
+  document.getElementById('timeReadout').textContent = 
+    `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  requestRender();
+}
+
+document.getElementById('timeSlider').oninput = (e) => { timeOfDay = parseFloat(e.target.value); updateSun(); };
+document.querySelectorAll('.chip[data-t]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    btn.classList.add('active');
+    timeOfDay = parseFloat(btn.dataset.t);
+    document.getElementById('timeSlider').value = timeOfDay;
+    updateSun();
+  };
+});
+
+// Clear & Build Meshes from 2D Scene Data
+function build3DScene(payload) {
+  // Clear previous scene
+  while (sceneObjects.length) {
+    const obj = sceneObjects.pop();
+    scene.remove(obj);
+    if (obj.geometry) obj.geometry.dispose();
+  }
+
+  const data = generator.generateScene(payload.entities || payload);
+
+  // 1. Build Walls & Hosted Openings
+  data.walls.forEach(w => {
+    const mat = MATS[w.mat] ? MATS[w.mat].mat : MATS.plaster.mat;
+    const geo = new THREE.BoxGeometry(w.w, w.h, w.d);
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(w.x, w.y, w.z);
+    mesh.rotation.y = w.rotY || 0;
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.userData = { ...w };
+    scene.add(mesh);
+    sceneObjects.push(mesh);
+  });
+
+  // 2. Build Floor Slabs
+  data.slabs.forEach(s => {
+    if (s.pts && s.pts.length >= 3) {
+      const shape = new THREE.Shape();
+      shape.moveTo(s.pts[0][0], s.pts[0][1]);
+      for (let i = 1; i < s.pts.length; i++) shape.lineTo(s.pts[i][0], s.pts[i][1]);
+      shape.closePath();
+
+      const extrudeSettings = { depth: s.thickness || 0.2, bevelEnabled: false };
+      const geo = new THREE.ExtrudeGeometry(shape, extrudeSettings);
+      geo.rotateX(Math.PI / 2); // Lay flat on XZ ground
+
+      const mat = MATS[s.mat] ? MATS[s.mat].mat : MATS.wood.mat;
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(0, s.elevation || 0, 0);
+      mesh.receiveShadow = true;
+      scene.add(mesh);
+      sceneObjects.push(mesh);
+    }
+  });
+
+  // 3. Build Furniture & Trees
+  data.furniture.forEach(f => {
+    if (f.type === 'TREE_3D') {
+      const tree = makeTree(f.x, f.z, f.scale || 1.1);
+      scene.add(tree);
+      sceneObjects.push(tree);
+    } else {
+      const mat = MATS[f.mat] ? MATS[f.mat].mat : MATS.wood.mat;
+      const geo = new THREE.BoxGeometry(f.w, f.h, f.d);
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(f.x, f.y, f.z);
+      mesh.rotation.y = f.rotY || 0;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      mesh.userData = { ...f };
+      scene.add(mesh);
+      sceneObjects.push(mesh);
+    }
+  });
+
+  // 4. Center Camera to Floor Plan Bounds
+  if (data.bounds && Number.isFinite(data.bounds.minX)) {
+    const cx = (data.bounds.minX + data.bounds.maxX) / 2;
+    const cz = (data.bounds.minZ + data.bounds.maxZ) / 2;
+    const span = Math.max(data.bounds.maxX - data.bounds.minX, data.bounds.maxZ - data.bounds.minZ, 6);
+    controls.target.set(cx, 1.2, cz);
+    camera.position.set(cx + span * 1.05, span * 0.85, cz + span * 1.05);
+    controls.update();
+  }
+
+  document.getElementById('objCount').textContent = sceneObjects.length;
+  updateClip();
+  requestRender();
+}
+
+function makeTree(x, z, s = 1.0) {
+  const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.4, 7), MATS.wood.mat);
+  trunk.position.y = 0.7;
+  trunk.castShadow = true;
+  const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1 * s, 1), MATS.grass.mat);
+  leaves.position.y = 1.9 * s;
+  leaves.castShadow = true;
+  g.add(trunk, leaves);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+// Multi-Channel Live Sync Bridge (File Exchange, BroadcastChannel, LocalStorage)
+function loadFromStorage() {
+  // 1. Try Electron File System (Fastest for separate desktop windows)
+  if (typeof window.require === 'function') {
+    try {
+      const fs = window.require('fs');
+      const path = window.require('path');
+      const tempPath = 'C:/Temp/zyne3d_floorplan.json';
+      const localPath = path.resolve('D:/myCADapp/plugin/Zyne3D/zyne3d_floorplan.json');
+      
+      let filePath = fs.existsSync(tempPath) ? tempPath : (fs.existsSync(localPath) ? localPath : null);
+      if (filePath) {
+        const raw = fs.readFileSync(filePath, 'utf8');
+        if (raw) {
+          const payload = JSON.parse(raw);
+          if (payload.entities && payload.entities.length > 0) {
+            build3DScene(payload);
+            toast(`Synced <b>${payload.entities.length} 2D Entities</b> to 3D`);
+            return true;
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('File sync error:', e);
+    }
+  }
+
+  // 2. Try LocalStorage
+  try {
+    const raw = localStorage.getItem('zyne3d_floorplan_payload');
+    if (raw) {
+      const payload = JSON.parse(raw);
+      if (payload.entities && payload.entities.length > 0) {
+        build3DScene(payload);
+        toast(`Synced <b>${payload.entities.length} 2D Entities</b> to 3D`);
+        return true;
+      }
+    }
+  } catch (e) {}
+
+  return false;
+}
+
+// Listen for Live BroadcastChannel updates from ZyneCAD
+try {
+  const syncChannel = new BroadcastChannel('zyne3d_sync_channel');
+  syncChannel.onmessage = (event) => {
+    if (event.data && event.data.entities) {
+      build3DScene(event.data);
+      toast(`Live Synced <b>${event.data.entities.length} Entities</b>`);
+    }
+  };
+} catch (e) {}
+
+window.addEventListener('storage', (e) => {
+  if (e.key === 'zyne3d_floorplan_payload' && e.newValue) {
+    try {
+      build3DScene(JSON.parse(e.newValue));
+      toast('Live Synced with <b>ZyneCAD Floor Plan</b>');
+    } catch (err) {}
+  }
+});
+
+document.getElementById('btnSync').onclick = () => {
+  if (!loadFromStorage()) {
+    buildDemoPlan();
+    toast('Loaded <b>Sample Architectural Villa</b>');
+  }
+};
+
+function buildDemoPlan() {
+  const demoEntities = [
+    { type: 'WALL', p1: { x: -6, y: -4 }, p2: { x: 6, y: -4 }, thickness: 0.2 },
+    { type: 'WALL', p1: { x: 6, y: -4 }, p2: { x: 6, y: 4 }, thickness: 0.2 },
+    { type: 'WALL', p1: { x: 6, y: 4 }, p2: { x: -6, y: 4 }, thickness: 0.2 },
+    { type: 'WALL', p1: { x: -6, y: 4 }, p2: { x: -6, y: -4 }, thickness: 0.2 },
+    { type: 'WALL', p1: { x: 0, y: -4 }, p2: { x: 0, y: 4 }, thickness: 0.15 },
+    { type: 'OPENING', openingType: 'door', x: 0, y: -1, width: 0.9, height: 2.1 },
+    { type: 'OPENING', openingType: 'door', x: 3, y: -4, width: 1.2, height: 2.1 },
+    { type: 'OPENING', openingType: 'window', x: -3, y: -4, width: 1.6, height: 1.2, sillHeight: 0.9 },
+    { type: 'OPENING', openingType: 'window', x: 6, y: 0, width: 1.8, height: 1.4, sillHeight: 0.8 },
+    { type: 'OPENING', openingType: 'window', x: -6, y: 0, width: 1.8, height: 1.4, sillHeight: 0.8 },
+    { type: 'ROOM', name: 'Living & Dining', poly: [{ x: -6, y: -4 }, { x: 0, y: -4 }, { x: 0, y: 4 }, { x: -6, y: 4 }] },
+    { type: 'ROOM', name: 'Master Suite', poly: [{ x: 0, y: -4 }, { x: 6, y: -4 }, { x: 6, y: 4 }, { x: 0, y: 4 }] }
+  ];
+  build3DScene({ entities: demoEntities });
+}
+
+// On-Demand Dirty-Check Render Loop (0% GPU when idle)
+let renderRequested = true;
+function requestRender() {
+  renderRequested = true;
+}
+controls.addEventListener('change', requestRender);
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (renderRequested || controls.state !== -1) {
+    controls.update();
+    renderer.render(scene, camera);
+    renderRequested = false;
+  }
+}
+
+// Toast System
+function toast(html) {
+  const el = document.getElementById('toast');
+  el.innerHTML = html;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// Screenshots
+document.getElementById('btnShot').onclick = () => {
+  renderer.render(scene, camera);
+  const data = renderer.domElement.toDataURL('image/png');
+  const a = document.createElement('a');
+  a.download = `Zyne3D-Archviz-${new Date().toISOString().slice(0,10)}.png`;
+  a.href = data;
+  a.click();
+  toast('Exported <b>Render PNG</b>');
+};
+
+// UI Toggles
+document.getElementById('btnPanel').onclick = () => {
+  document.getElementById('panel').classList.toggle('hidden');
+};
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tabpane').forEach(el => el.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(`tab-${t.dataset.tab}`).classList.add('active');
+  };
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  requestRender();
+});
+
+// Startup Sequence
+updateSun();
+if (!loadFromStorage()) {
+  buildDemoPlan();
+}
+animate();
+
+setTimeout(() => {
+  document.getElementById('loader').classList.add('done');
+  window.__booted = true;
+}, 300);
+</script>
+</body>
+</html>
