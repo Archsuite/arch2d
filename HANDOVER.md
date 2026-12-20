@@ -1,5 +1,26 @@
 # Arch2D / Narra 2D Handover Notes
 
+## Session: 2026-12-20 — Private GitHub Repo (`Archsuite/arch2d`), Release `v0.1.0`, GitHub Pages Landing Page (`gh-pages`), and Compressed Windows MSI & NSIS Installers
+
+### Key Accomplishments & Artifacts
+1. **Private GitHub Repository & `v0.1.0` Release**:
+   - Initialized Git repository (`main` branch) with updated [`.gitignore`](file:///d:/myCADapp/.gitignore) excluding `node_modules`, `dist`, `release/`, `backups/`, `old_files/`, and build artifacts.
+   - Created private GitHub repository: `https://github.com/Archsuite/arch2d`.
+   - Bumped `package.json` version from `0.1.0-beta.42` to `0.1.0` and tagged `v0.1.0`.
+2. **Compressed Windows MSI & NSIS Installers**:
+   - Moved frontend-only libraries (`@supabase/supabase-js`, `jspdf`, `jszip`, `three`) to `devDependencies` in `package.json` so Electron Builder does not pack duplicate copies into `app.asar` (they are already bundled by Vite into `dist/`), while keeping runtime Electron dependencies (`dwgdxf`, `electron-updater`) intact.
+   - Enabled `"compression": "maximum"` in `package.json` `build` config.
+   - Fixed WiX MSI compiler XML entity error (`&` -> `and` in `package.json` `description` and `fileAssociations`).
+   - Built & signed both Windows installers (`npm run electron:build`):
+     - `release/Arch2D-0.1.0-Setup.msi` (146,022,400 bytes / ~146.0 MB) — first MSI installer.
+     - `release/Arch2D-0.1.0-Setup.exe` (131,748,745 bytes / ~131.7 MB, reduced from 142.4 MB).
+3. **GitHub Pages Landing Page (`gh-pages` branch)**:
+   - Updated root-relative links in `index.html` (`./manifest.json`, `./icon.png`, `./plugins/...`) for GitHub Pages subpath compatibility.
+   - Built production bundle (`dist/`) and pushed to the `gh-pages` branch on `Archsuite/arch2d`.
+   - Note: Enabling GitHub Pages on a **private** repo returned HTTP 422 (`Your current plan does not support GitHub Pages for this repository`). Upgrade to GitHub Pro/Team or push `gh-pages` to a public Pages repo (e.g. `Archsuite/archsuite.github.io`) to serve it live.
+
+---
+
 ## Session: 2026-10-20 (Part 2) — Multi-Entity STRETCH Engine, Orthogonal Angle Preservation, and Architecture/Structure/MEP Stretch Parity
 
 ### Verification & Automated Test Status
