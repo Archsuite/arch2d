@@ -1,0 +1,48 @@
+{
+  "id": "mep-engineering",
+  "name": "MEP Engineering Studio",
+  "version": "1.0.0",
+  "author": "Narra CAD Core Team",
+  "category": "mep",
+  "description": "HVAC ducting & sizing runs, fire sprinkler matrix, plumbing piping networks & electrical distribution panels.",
+  "primaryCmd": "DUCT",
+  "ribbonTab": "MEP",
+  "railCat": "mep",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 12h16M12 4v16M8 8l8 8M16 8l-8 8\"/></svg>",
+  "commands": [
+    {
+      "name": "DUCT",
+      "description": "Draw HVAC rectangular/round supply & return ducting"
+    },
+    {
+      "name": "PIPE",
+      "description": "Draw plumbing cold/hot water & sanitary piping"
+    },
+    {
+      "name": "SPRINKLER",
+      "description": "Generate NFPA-compliant fire sprinkler distribution grid"
+    },
+    {
+      "name": "ELECTRICALPANEL",
+      "description": "Place main electrical switchboard and circuit panels"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Duct",
+      "cmdName": "DUCT",
+      "tooltip": "HVAC Duct (DUCT)"
+    },
+    {
+      "name": "Pipe",
+      "cmdName": "PIPE",
+      "tooltip": "Plumbing Pipe (PIPE)"
+    },
+    {
+      "name": "Sprinkler",
+      "cmdName": "SPRINKLER",
+      "tooltip": "Fire Sprinkler (SPRINKLER)"
+    }
+  ],
+  "code": "Plinth.log('MEP Engineering Studio initialized. Mechanical, electrical & plumbing active.');"
+}

@@ -1,0 +1,60 @@
+{
+  "id": "ai-architecture-studio",
+  "name": "AI Architecture Studio",
+  "version": "2.4.0",
+  "author": "Narra CAD Core Team",
+  "category": "ai",
+  "description": "Generative floor plan synthesizer, automated dimensioning, floor textures & Model Context Protocol (MCP) schema engine.",
+  "primaryCmd": "AISTUDIO",
+  "ribbonTab": "AIStudio",
+  "railCat": "ai",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z\"/><path d=\"M19 3l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z\"/></svg>",
+  "commands": [
+    {
+      "name": "AISTUDIO",
+      "description": "Open AI Generative Architecture Studio"
+    },
+    {
+      "name": "AIPLAN_BUNGALOW",
+      "description": "Generate 120m² 3-Bedroom Single-Story Bungalow"
+    },
+    {
+      "name": "AIPLAN_VILLA",
+      "description": "Generate 240m² Luxury Two-Story Modern Villa"
+    },
+    {
+      "name": "AIPLAN_URBAN",
+      "description": "Generate Compact 80m² Urban Narrow-Lot Home"
+    },
+    {
+      "name": "AUTODIM",
+      "description": "Auto-generate exterior and interior architectural dimension strings"
+    },
+    {
+      "name": "AUTOFLOOR",
+      "description": "Auto-fill room polygons with architectural hatch & wood textures"
+    },
+    {
+      "name": "MCPSCHEMA",
+      "description": "Open Model Context Protocol JSON schema generator"
+    }
+  ],
+  "tools": [
+    {
+      "name": "AI Studio",
+      "cmdName": "AISTUDIO",
+      "tooltip": "AI Generative Architecture Studio"
+    },
+    {
+      "name": "Auto-Dim",
+      "cmdName": "AUTODIM",
+      "tooltip": "Auto Dimension Floor Plan"
+    },
+    {
+      "name": "Auto-Floor",
+      "cmdName": "AUTOFLOOR",
+      "tooltip": "Auto Generate Floor Textures"
+    }
+  ],
+  "code": "Plinth.log('AI Architecture Studio initialized. Generative floor plan synthesizer active.');"
+}
