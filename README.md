@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>Professional 2D Computer-Aided Design (CAD) & Parametric Archviz Software</strong><br/>
-  Free, open-source, web-first, and native for Windows.
+  Free, open-source native desktop app for Windows — no sign-in required.
 </p>
 
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg"/></a>
   <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-green.svg"/>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Web%20%7C%20PWA-lightgrey.svg"/>
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows-lightgrey.svg"/>
   <img alt="Built with" src="https://img.shields.io/badge/built%20with-HTML5%20Canvas%20%2B%20Electron%20%2B%20Vite-purple.svg"/>
 </p>
 
@@ -36,7 +36,6 @@ Comprehensive architectural, entity, command, and developer specifications are a
 - ⌨️ **[CLI Command & Hotkey Reference](docs/COMMAND_REFERENCE.md):** AutoCAD-compatible command aliases, snapping engine, polar tracking, and shortcuts.
 - 🎨 **[Interactive Architectural Studios](docs/STUDIOS_AND_TOOLS.md):** Dynamic Door Studio, Window Creator Studio, Column Studio, Grid Matrix Generator, Floor Pattern Studio, and Layouts.
 - 💾 **[DXF & Vector Export Specification](docs/DXF_AND_EXPORT_SPEC.md):** DXF AC1009 / R12 compatibility, 999 JSON metadata, native jsPDF vector pipeline, and SVG batch printing.
-- ☁️ **[Cloud & Plugin Architecture](docs/CLOUD_AND_PLUGINS.md):** CloudManager provider pattern, Supabase, MPA/PWA setup, and Arch2D 3D preview.
 - 🛠️ **[Developer Guide & Guardrails](docs/DEVELOPER_GUIDE.md):** Engineering standards, anti-regression rules, build workflows, and test execution.
 
 ---
@@ -68,11 +67,10 @@ Comprehensive architectural, entity, command, and developer specifications are a
 - **Native jsPDF Vector Exporter:** High-fidelity vector PDF generation via `Canvas2PDFContext.js` with Sutherland-Hodgman mathematical line clipping.
 - **SVG Batch Print Engine:** True-scale multi-sheet plotting with CTB plot style simulation (*acad.ctb, monochrome.ctb, grayscale.ctb*).
 
-### 5. Interoperability & Cloud Ecosystem
+### 5. Interoperability & 3D Preview
 - **AutoCAD DXF Compatibility:** Reads and writes AutoCAD Release 12 (AC1009) DXF with `999 plinth_metadata` JSON comment preservation for full round-trip parametric fidelity.
 - **Arch2D 3D Preview Studio:** Procedural Three.js WebGL 2D-to-3D extrusion studio with PBR materials, solar sciagraphy lighting, section cuts, and PNG export.
-- **Cloud Synchronization & PWA:** Supabase cloud database with offline local storage caching, non-blocking authentication, and desktop Electron packaging.
-
+- **Local-First Desktop App:** Runs directly on Windows with local file saving — no account, cloud sync, or sign-in required.`n
 ### 6. Modern Architectural Workspace & Project Hub
 - **3-Column Project Dashboard:** Space switcher (*Personal Workspace*, *Architecture Studio*), navigation filters (*My models*, *Pinned*, *Archive*), templates hub, and workspace statistics.
 - **Direct Inline Renaming & Auto-Versioning:** Double-click card title to edit inline; auto-saves and increments minor revisions (`v1.0` $\to$ `v1.1`).
@@ -95,23 +93,12 @@ cd arch2d
 npm install
 ```
 
-### 2. Run Web Development Server
-```bash
-npm run dev
-```
-Open `http://localhost:5173` in your browser.
-
-### 3. Run Native Desktop App (Electron)
+### 2. Run Native Desktop App (Electron)
 ```bash
 npm run electron:dev
 ```
 
-### 4. Build Production Web Bundle
-```bash
-npx vite build
-```
-
-### 5. Build Windows Desktop Installer (.exe)
+### 3. Build Windows Desktop Installer (.exe)
 ```bash
 npm run electron:build
 ```
