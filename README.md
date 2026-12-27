@@ -1,7 +1,7 @@
-# ZyneCAD
+# Arch2D
 
 <p align="center">
-  <img src="public/logo.png" alt="ZyneCAD Logo" width="180"/>
+  <img src="public/icon_512.png" alt="Arch2D Logo" width="160"/>
 </p>
 
 <p align="center">
@@ -11,14 +11,22 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg"/></a>
-  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0--beta.11-green.svg"/>
+  <img alt="Version" src="https://img.shields.io/badge/version-0.1.0-green.svg"/>
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%20%7C%20Web%20%7C%20PWA-lightgrey.svg"/>
   <img alt="Built with" src="https://img.shields.io/badge/built%20with-HTML5%20Canvas%20%2B%20Electron%20%2B%20Vite-purple.svg"/>
 </p>
 
 ---
 
-## 📖 Single Source of Truth (SSOT) Documentation Hub
+## Download (v0.1.0 · Windows)
+
+- **[Arch2D-0.1.0-Setup.exe (125.6 MB)](https://github.com/Archsuite/arch2d/releases/download/v0.1.0/Arch2D-0.1.0-Setup.exe)** — Windows 10/11 Setup Installer
+- **[Arch2D-0.1.0-Setup.msi (139.3 MB)](https://github.com/Archsuite/arch2d/releases/download/v0.1.0/Arch2D-0.1.0-Setup.msi)** — Windows 10/11 MSI Installer
+- Website: **[getarchsuite.com](https://getarchsuite.com)**
+
+---
+
+## Single Source of Truth (SSOT) Documentation Hub
 
 Comprehensive architectural, entity, command, and developer specifications are available in the [`docs/`](docs/) directory:
 
@@ -28,7 +36,7 @@ Comprehensive architectural, entity, command, and developer specifications are a
 - ⌨️ **[CLI Command & Hotkey Reference](docs/COMMAND_REFERENCE.md):** AutoCAD-compatible command aliases, snapping engine, polar tracking, and shortcuts.
 - 🎨 **[Interactive Architectural Studios](docs/STUDIOS_AND_TOOLS.md):** Dynamic Door Studio, Window Creator Studio, Column Studio, Grid Matrix Generator, Floor Pattern Studio, and Layouts.
 - 💾 **[DXF & Vector Export Specification](docs/DXF_AND_EXPORT_SPEC.md):** DXF AC1009 / R12 compatibility, 999 JSON metadata, native jsPDF vector pipeline, and SVG batch printing.
-- ☁️ **[Cloud & Plugin Architecture](docs/CLOUD_AND_PLUGINS.md):** CloudManager provider pattern, Supabase, MPA/PWA setup, and Zyne3D Archviz plugin.
+- ☁️ **[Cloud & Plugin Architecture](docs/CLOUD_AND_PLUGINS.md):** CloudManager provider pattern, Supabase, MPA/PWA setup, and Arch2D 3D preview.
 - 🛠️ **[Developer Guide & Guardrails](docs/DEVELOPER_GUIDE.md):** Engineering standards, anti-regression rules, build workflows, and test execution.
 
 ---
@@ -62,7 +70,7 @@ Comprehensive architectural, entity, command, and developer specifications are a
 
 ### 5. Interoperability & Cloud Ecosystem
 - **AutoCAD DXF Compatibility:** Reads and writes AutoCAD Release 12 (AC1009) DXF with `999 plinth_metadata` JSON comment preservation for full round-trip parametric fidelity.
-- **Zyne3D Archviz Studio Plugin:** Procedural Three.js WebGL 2D-to-3D extrusion studio with PBR materials, solar sciagraphy lighting, section cuts, and PNG export.
+- **Arch2D 3D Preview Studio:** Procedural Three.js WebGL 2D-to-3D extrusion studio with PBR materials, solar sciagraphy lighting, section cuts, and PNG export.
 - **Cloud Synchronization & PWA:** Supabase cloud database with offline local storage caching, non-blocking authentication, and desktop Electron packaging.
 
 ### 6. Modern Architectural Workspace & Project Hub
@@ -82,8 +90,8 @@ Comprehensive architectural, entity, command, and developer specifications are a
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/davidpaulsales/dsa-cad.git
-cd dsa-cad
+git clone https://github.com/Archsuite/arch2d.git
+cd arch2d
 npm install
 ```
 
@@ -107,7 +115,7 @@ npx vite build
 ```bash
 npm run electron:build
 ```
-The installer is generated in `C:/Temp/zynecad-build/` and copied to `release/`.
+The installer is generated in `C:/Temp/arch2d-build/` and copied to `release/`.
 
 ---
 
