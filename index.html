@@ -4,8 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Arch2D — Precision Architectural 2D CAD &amp; BIM Documentation Platform</title>
-  <meta name="description" content="Arch2D — High-performance architectural 2D drafting and BIM detailing on the web and desktop. Native AutoCAD DXF compatibility, parametric building elements, and scale-accurate vector PDF production.">
-  <link rel="manifest" href="./manifest.json">
+  <meta name="description" content="Arch2D — High-performance architectural 2D drafting and BIM detailing desktop app for Windows. Native AutoCAD DXF compatibility, parametric building elements, and scale-accurate vector PDF production.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
@@ -3298,11 +3297,7 @@
       });
     }
 
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch(()=>{});
-      });
-    }
+    // Desktop-only build: no service worker required.
 
     // ============================================================
     // LIVE INTERACTIVE MINI-CAD SANDBOX ENGINE

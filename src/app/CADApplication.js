@@ -62478,11 +62478,7 @@ export class CADApplication {
 
   toggleUserMenu(e) {
     if (e) e.stopPropagation();
-    if (window.CloudManager || window.cloudManager) {
-      (window.CloudManager || window.cloudManager).logout();
-    } else {
-      window.location.href = 'login.html';
-    }
+    // Desktop-only build: no sign-in or user logout menu required.
   }
 
   switchHomeTab(tabName) {

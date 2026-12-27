@@ -11,7 +11,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "electron:dev": "node scripts/run-desktop-from-saas.js",
+    "electron:dev": "electron .",
     "electron:build": "vite build && electron-builder",
     "electron:build:msi": "vite build && electron-builder --win msi",
     "tauri:dev": "tauri dev",
@@ -21,7 +21,6 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.61.1",
-    "@supabase/supabase-js": "^2.112.2",
     "@tauri-apps/api": "^2.11.1",
     "@tauri-apps/cli": "^2.11.4",
     "@vitest/ui": "^4.1.10",
