@@ -261,6 +261,14 @@ export class PluginManager {
           document.querySelectorAll(map.triggerSelector).forEach(el => {
             el.style.display = isActive ? '' : 'none';
           });
+          document.querySelectorAll('[data-preset-locked="true"]').forEach(el => {
+            el.disabled = !isActive;
+            el.style.opacity = isActive ? '' : '0.45';
+            el.style.cursor = isActive ? '' : 'not-allowed';
+            el.title = isActive
+              ? 'Annotation & Scale Preset'
+              : 'Install Annotation & Scale Preset Manager plugin to unlock';
+          });
         }
         if (map.ribbonTabs) {
           map.ribbonTabs.forEach(tabName => {
