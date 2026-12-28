@@ -191,6 +191,23 @@ export class PluginManager {
     this.commands.set('MCPSCHEMA', { pluginId: aiId, callback: () => this.app.showMCPSchemaModal() });
     this.commands.set('AISETTINGS', { pluginId: aiId, callback: () => this.app.openAISettingsModal() });
 
+    // 7. Annotation & Scale Preset Manager (optional plugin, disabled by default in web app)
+    const presetsId = 'presets';
+    this.plugins.set(presetsId, {
+      id: presetsId,
+      name: 'Annotation & Scale Preset Manager',
+      description: 'Manage dimension styles, typography & fonts, tags & badges, datums & callouts, draw order, and model/layout selection highlighting presets.',
+      version: 'v1.0',
+      builtin: true,
+      iconSvg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>`,
+      primaryCmd: 'PRESETMANAGER',
+      tools: [],
+      commands: ['PRESETMANAGER'],
+      active: false,
+      token: null
+    });
+    this.commands.set('PRESETMANAGER', { pluginId: presetsId, callback: () => (this.app.openPresetModal ? this.app.openPresetModal() : null) });
+
     // Plugin Uninstaller Commands
     const handleUninstallCmd = (args) => {
       const target = Array.isArray(args) ? args.join(' ').trim() : (args || '');
@@ -231,7 +248,8 @@ export class PluginManager {
       'mep': { ribbonTabs: ['MEP'], railCats: ['mep'], leftPanels: ['mepToolsPanel'] },
       'site': { ribbonTabs: ['Site'], railCats: ['site'], leftPanels: ['siteToolsPanel'] },
       'presenter': { ribbonTabs: ['Presenter'], railCats: ['presenter'], leftPanels: ['presenterToolsPanel'] },
-      'ai': { ribbonTabs: ['AIStudio'], railCats: ['ai'], leftPanels: ['aiToolsPanel'], dockGroups: ['aistudio'] }
+      'ai': { ribbonTabs: ['AIStudio'], railCats: ['ai'], leftPanels: ['aiToolsPanel'], dockGroups: ['aistudio'] },
+      'presets': { triggerSelector: '[data-plugin-id="presets"]' }
     };
 
     this.plugins.forEach((plugin, id) => {
@@ -239,6 +257,11 @@ export class PluginManager {
       const map = PLUGIN_DOM_MAP[id];
 
       if (map) {
+        if (map.triggerSelector) {
+          document.querySelectorAll(map.triggerSelector).forEach(el => {
+            el.style.display = isActive ? '' : 'none';
+          });
+        }
         if (map.ribbonTabs) {
           map.ribbonTabs.forEach(tabName => {
             const tabEl = document.querySelector(`.ribbon-tab[data-plugin-id="${id}"]`) ||
@@ -393,6 +416,12 @@ export class PluginManager {
       'site-landscape': 'site',
       'site_landscape': 'site',
       'arch2d-site-landscape': 'site',
+      'annotation-preset-manager': 'presets',
+      'annotation_preset_manager': 'presets',
+      'arch2d-annotation-preset-manager': 'presets',
+      'preset-manager': 'presets',
+      'presenter-studio': 'presenter',
+      'presenter_studio': 'presenter',
     };
     if (STUDIO_ID_ALIASES[pluginId]) {
       pluginId = STUDIO_ID_ALIASES[pluginId];

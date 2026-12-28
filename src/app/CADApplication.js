@@ -65487,6 +65487,16 @@ export class CADApplication {
   }
 
   openPresetModal() {
+    if (
+      this.pluginManager &&
+      this.pluginManager.plugins.has('presets') &&
+      this.pluginManager.plugins.get('presets').active === false
+    ) {
+      if (this.showToast) {
+        this.showToast('Install the Annotation & Scale Preset Manager plugin to unlock this feature.', 'warning');
+      }
+      return;
+    }
     const modal = document.getElementById('presetManagerModal');
     if (!modal) return;
     modal.style.display = 'flex';
