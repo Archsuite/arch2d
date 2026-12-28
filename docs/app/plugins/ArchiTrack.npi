@@ -1,0 +1,28 @@
+{
+  "id": "architrack",
+  "name": "ArchiTrack Project Suite",
+  "version": "1.1.0",
+  "author": "Plinth Architecture",
+  "category": "management",
+  "description": "Construction task management, milestone timelines, Gantt charts, bill of materials & cost tracking.",
+  "primaryCmd": "LAUNCH_ARCHITRACK",
+  "iconSvg": "<svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"><path d=\"M4 22V8l8-4 8 4v14\" stroke=\"currentColor\"/><path d=\"M12 22V12\" stroke=\"var(--accent)\" stroke-width=\"2\"/><path d=\"M8 22v-6\" stroke=\"currentColor\"/><path d=\"M16 22v-6\" stroke=\"currentColor\"/><path d=\"M2 22h20\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"7\" r=\"2\" fill=\"var(--accent)\" stroke=\"none\"/></svg>",
+  "commands": [
+    {
+      "name": "LAUNCH_ARCHITRACK",
+      "description": "Launch ArchiTrack Project Suite"
+    },
+    {
+      "name": "ARCHITRACK",
+      "description": "Launch ArchiTrack Project Suite"
+    }
+  ],
+  "tools": [
+    {
+      "name": "ArchiTrack",
+      "cmdName": "LAUNCH_ARCHITRACK",
+      "tooltip": "Launch ArchiTrack Project Suite"
+    }
+  ],
+  "code": "Plinth.addToolButton(\n  '<svg width=\"100%\" height=\"100%\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 22V8l8-4 8 4v14\" stroke=\"currentColor\"/><path d=\"M12 22V12\" stroke=\"var(--accent)\" stroke-width=\"2\"/><path d=\"M8 22v-6\" stroke=\"currentColor\"/><path d=\"M16 22v-6\" stroke=\"currentColor\"/><path d=\"M2 22h20\" stroke=\"currentColor\" stroke-width=\"2\"/><circle cx=\"12\" cy=\"7\" r=\"2\" fill=\"var(--accent)\" stroke=\"none\"/></svg>',\n  'ArchiTrack',\n  'LAUNCH_ARCHITRACK'\n);\n\nPlinth.registerCommand('LAUNCH_ARCHITRACK', function() {\n  if (typeof window.require !== 'function') {\n    // Web Preview Mode: Open ArchiTrack in a new browser window\n    const popup = window.open('/arch-manage/App/index.html', 'ArchiTrack', 'width=1200,height=800,menubar=no,toolbar=no,location=no,status=no');\n    \n    // If the browser blocks the popup, fallback to opening in a new tab\n    if (!popup || popup.closed || typeof popup.closed == 'undefined') {\n        window.open('/arch-manage/App/index.html', '_blank');\n    }\n    return;\n  }\n  \n  const electron = window.require('electron');\n  const path = window.require('path');\n  \n  // The path to the standalone ArchiTrack app index.html\n  // Using absolute path for reliability based on your workspace\n  const htmlPath = path.resolve('D:/myCADapp/arch-manage/App/index.html');\n  \n  electron.ipcRenderer.send('plugin:openWindow', htmlPath, 'ArchiTrack - Project Monitor');\n});\n\nPlinth.log(\"ArchiTrack Launcher Plugin loaded successfully.\");\n"
+}
