@@ -24,6 +24,7 @@ export class PluginManager {
 
     // Initialize built-in core studios (arch, struct, mep, site, presenter, ai)
     this.initBuiltinPlugins();
+    this.syncRailVisibility();
 
     // Initial restore of custom installed plugins and saved status
     // Note: arch-manage files are NOT auto-loaded into the Plugin Manager.
@@ -154,7 +155,7 @@ export class PluginManager {
         { iconSvg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/></svg>`, tooltip: 'Presenter Suite', cmdName: 'PRESENTER' }
       ],
       commands: ['PRESENTER', 'MEDIATRAY', 'UPLOADMEDIA'],
-      active: true,
+      active: false,
       token: null
     });
     this.commands.set('PRESENTER', { pluginId: presId, callback: () => this.app.switchRibbonTab('Presenter') });
