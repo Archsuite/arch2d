@@ -44280,7 +44280,7 @@ export class CADApplication {
 
     // Mark as clean to avoid redundant browser beforeunload alert when redirecting
     this.markClean();
-    window.location.href = 'index.html';
+    window.location.href = 'https://www.getarchsuite.com';
   }
 
   closeWindow() {
