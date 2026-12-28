@@ -52,7 +52,7 @@ export class PluginManager {
         { iconSvg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="16" x2="21" y2="16"/></svg>`, tooltip: 'Parametric Wall (WALL)', cmdName: 'WALL' }
       ],
       commands: ['WALL', 'AUTOWALL', 'DOOR', 'WINDOW', 'STAIR', 'ROOF', 'CEILING', 'ROOM', 'ROOMTAG', 'ARCHSCHEDULE'],
-      active: true,
+      active: false,
       token: null
     });
     this.commands.set('WALL', { pluginId: archId, callback: () => this.app.setTool('wall') });
@@ -81,7 +81,7 @@ export class PluginManager {
         { iconSvg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 18h16M12 6v12"/></svg>`, tooltip: 'Parametric Beam (BEAM)', cmdName: 'BEAM' }
       ],
       commands: ['BEAM', 'COLUMN', 'STRUCTCOL', 'FOOTING', 'TRUSS', 'REBAR', 'GRIDMATRIX', 'STRUCTSCHEDULE'],
-      active: true,
+      active: false,
       token: null
     });
     this.commands.set('BEAM', { pluginId: structId, callback: () => this.app.setTool('beam') });
@@ -107,7 +107,7 @@ export class PluginManager {
         { iconSvg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="12" rx="1"/><line x1="3" y1="12" x2="21" y2="12"/></svg>`, tooltip: 'HVAC Duct (DUCT)', cmdName: 'DUCT' }
       ],
       commands: ['DUCT', 'PIPE', 'SPRINKLER', 'ELECTRICALPANEL'],
-      active: true,
+      active: false,
       token: null
     });
     this.commands.set('DUCT', { pluginId: mepId, callback: () => this.app.setTool('duct') });
@@ -131,7 +131,7 @@ export class PluginManager {
         { iconSvg: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="10" r="7"/><path d="M12 17v5M9 22h6"/></svg>`, tooltip: 'Landscape Tree (TREE)', cmdName: 'TREE' }
       ],
       commands: ['TREE', 'LOTSURVEY', 'NORTHARROW'],
-      active: true,
+      active: false,
       token: null
     });
     this.commands.set('TREE', { pluginId: siteId, callback: () => this.app.setTool('tree') });
@@ -379,11 +379,42 @@ export class PluginManager {
     }
 
     // Remove from uninstalled blacklist if user deliberately re-installs
+    const STUDIO_ID_ALIASES = {
+      'architecture-studio': 'arch',
+      'architecture_studio': 'arch',
+      'arch2d-architecture-studio': 'arch',
+      'structural-studio': 'struct',
+      'structural_studio': 'struct',
+      'arch2d-structural-studio': 'struct',
+      'mep-engineering': 'mep',
+      'mep_engineering': 'mep',
+      'arch2d-mep-engineering': 'mep',
+      'site-landscape': 'site',
+      'site_landscape': 'site',
+      'arch2d-site-landscape': 'site',
+    };
+    if (STUDIO_ID_ALIASES[pluginId]) {
+      pluginId = STUDIO_ID_ALIASES[pluginId];
+    }
+
     try {
       let uninstalled = JSON.parse(localStorage.getItem('plinth_uninstalled_plugins') || '[]');
       uninstalled = uninstalled.filter(id => id !== pluginId);
       localStorage.setItem('plinth_uninstalled_plugins', JSON.stringify(uninstalled));
     } catch(e) {}
+
+    // If installing a packaged studio plugin matching a built-in module, activate it in place
+    if (this.plugins.has(pluginId) && this.plugins.get(pluginId).builtin) {
+      const existing = this.plugins.get(pluginId);
+      existing.active = true;
+      this.savePluginStatus();
+      this.syncRailVisibility();
+      this.updatePluginUI();
+      if (this.app.showToast) {
+        this.app.showToast(`${existing.name} plugin installed and enabled.`, 'success');
+      }
+      return true;
+    }
 
     const pluginRecord = {
       id: pluginId,
